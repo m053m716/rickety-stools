@@ -49,3 +49,24 @@ test("the wobble button chooses a random edge; reset removes links and restores 
     });
   } finally { physics.dispose(); }
 });
+
+test("repeated impulses break the joints and produce a finite, nonrigid tumble", async () => {
+  const stack = cartStack([{ id: "industrial-extra", quantity: 4, rope: "Natural fray" }]);
+  const physics = await createStackPhysics(stack, () => {}, () => {});
+  try {
+    for (let i = 0; i < 6; i++) physics.impulse(undefined, () => 0.51);
+    const start = performance.now();
+    for (let i = 1; i <= 360; i++) physics.tick(start + i * 16.667);
+    const result = physics.snapshot();
+    expect(result.state.state).toBe("fallen");
+    expect(result.links).toBeLessThan(4);
+    expect(result.poses[0].rotation).not.toEqual(result.poses[3].rotation);
+    for (const pose of result.poses) {
+      expect(Object.values(pose.position).every(Number.isFinite)).toBe(true);
+      expect(Object.values(pose.rotation).every(Number.isFinite)).toBe(true);
+      expect(Math.abs(pose.position.x)).toBeLessThan(4);
+      expect(Math.abs(pose.position.z)).toBeLessThan(4);
+      expect(pose.position.y).toBeGreaterThan(-0.4);
+    }
+  } finally { physics.dispose(); }
+});

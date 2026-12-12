@@ -77,7 +77,7 @@ export async function createStackPhysics(
   let disposed = false;
   let last = 0;
   let accumulator = 0;
-  let started = 0;
+  let simulated = 0;
   let quiet = 0;
   let broken = false;
   const publish = (patch: Partial<StoolInteraction>) => {
@@ -136,7 +136,7 @@ export async function createStackPhysics(
       body.applyImpulseAtPoint(direction, points[edgeIndex], true);
       bodies.forEach((candidate) => candidate.wakeUp());
       last = performance.now();
-      if (!active) started = last;
+      simulated = 0;
       active = true;
       quiet = accumulator = 0;
       publish({ state: "shaking", shakes: state.shakes + 1, edge: edges[edgeIndex], target: top.index });
@@ -148,6 +148,7 @@ export async function createStackPhysics(
       let steps = 0;
       while (accumulator >= world.timestep && steps++ < 6) {
         world.step();
+        simulated += world.timestep;
         accumulator -= world.timestep;
         for (let i = links.length - 1; i >= 0; i--) {
           const link = links[i];
@@ -168,7 +169,7 @@ export async function createStackPhysics(
       if (tilted && state.state !== "fallen") publish({ state: "fallen" });
       const still = bodies.every((body) => body.isSleeping() || (vector(body.linvel()).lengthSq() < 0.0003 && vector(body.angvel()).lengthSq() < 0.002));
       quiet = still ? quiet + steps * world.timestep : 0;
-      if (quiet > 0.5 || now - started > (reducedMotion ? 2500 : 12000)) {
+      if (quiet > 0.5 || simulated > (reducedMotion ? 2.5 : 12)) {
         bodies.forEach((body) => body.sleep());
         active = false;
         publish({ state: tilted || broken ? "fallen" : "steady" });

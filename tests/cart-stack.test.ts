@@ -52,3 +52,10 @@ test("unknown and malformed quantities do not create phantom stools", () => {
     { id: "boho-less", quantity: -1, rope: "Natural fray" },
   ])).toEqual([]);
 });
+
+test("a tall back that obstructs the next seat starts another tower", () => {
+  const entries = cartStack([{ id: "boho-extra", quantity: 2, rope: "Natural fray" }]);
+  expect(entries[0].support).toBeNull();
+  expect(entries[1].support).toBeNull();
+  expect(entries[0].tower).not.toBe(entries[1].tower);
+});
