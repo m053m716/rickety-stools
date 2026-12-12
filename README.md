@@ -53,11 +53,17 @@ bunx playwright install chromium
 bunx playwright test
 ```
 
-Browser checks exercise the full demo checkout with rope selection, quantities, local persistence, simulated tracking, profile creation, product filtering, image loading, mobile layout, and rejection of purchase requests.
+Browser checks exercise the full demo checkout with rope selection, quantities, local persistence, simulated tracking, profile creation, product filtering, image loading, mobile layout, rejection of purchase requests, and the interactive room planner. The room tests verify actual canvas changes, scene and stool selection, camera controls, a styled look added to the bag, and the fallback when WebGL is unavailable.
+
+## Interactive room planner
+
+Below the complimentary Frayed Rope feature, a Three.js room planner places a stylized mockup of any inventory stool in a Pipe Loft, Sunroom, or Potting Shed. Each setting includes a pipe or timber beam for a decorative jute garland and hanging planter. Visitors can change the stool, rope finish, decorations, and material/outline view, orbit or zoom by touch/mouse or buttons, and add the selected stool and rope choice to the demo bag.
+
+The Three.js renderer loads when this section approaches the viewport. It renders in response to camera, option, and size changes, pauses offscreen, and disposes its controls, textures, geometries, and GPU resources on cleanup. It uses browser-generated geometry and textures with no model-hosting service. Browsers without WebGL retain the product choices and bag controls. The project remains a static GitHub Pages site.
 
 ## Images and local data
 
-The expanded collection has twelve stool designs showing loose tenons, cracked sockets, failing bindings, and separating hardware, plus a hero photograph and a dedicated complimentary Frayed Rope photograph. The fourteen current images were created with the built-in imagegen tool and saved as optimized WebP files in `public/images/`. Original and earlier `-v2` photographs remain alongside the current `-rickety` images. The original prompts are preserved in [public/images/PROMPTS.md](public/images/PROMPTS.md), the first expansion is in [public/images/EXPANSION-PROMPTS.md](public/images/EXPANSION-PROMPTS.md), and the final loose-joinery direction is in [public/images/RICKETY-PROMPTS.md](public/images/RICKETY-PROMPTS.md). No paid image services are needed at runtime.
+The expanded collection has eighteen stool designs, plus a hero photograph and a dedicated complimentary Frayed Rope photograph. Industrial, Mid-century, and Boho each include an extra-rickety option and a less-rickety option “for if you’re less sure.” The twenty current images were created with the built-in imagegen tool and saved as optimized WebP files in `public/images/`. Original and earlier `-v2` photographs remain alongside the current images. The original prompts are preserved in [public/images/PROMPTS.md](public/images/PROMPTS.md), the first expansion is in [public/images/EXPANSION-PROMPTS.md](public/images/EXPANSION-PROMPTS.md), the loose-joinery direction is in [public/images/RICKETY-PROMPTS.md](public/images/RICKETY-PROMPTS.md), and the six extra/less-rickety varieties are in [public/images/VARIETY-PROMPTS.md](public/images/VARIETY-PROMPTS.md). No paid image services are needed at runtime.
 
 The Frayed Rope feature lets visitors choose natural fray, weathered fray, or no rope. That selection preselects the option in product details and on new quick-add bag items; existing bag choices remain intact. Each bag item can still be changed independently. Every finish costs $0.00 and remains part of the browser-only demo.
 

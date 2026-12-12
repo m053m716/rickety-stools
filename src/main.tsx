@@ -32,6 +32,7 @@ import {
   type DemoOrder,
 } from "./store";
 import "./styles.css";
+import RoomPreview from "./RoomPreview";
 
 type Panel =
   "cart" | "checkout" | "account" | "orders" | "faq" | "privacy" | null;
@@ -364,7 +365,7 @@ function App() {
                     />
                     {p.badge && (
                       <span
-                        className={`product-badge ${p.id === "industrial" ? "badge-light" : ""}`}
+                        className={`product-badge ${p.condition === "Less rickety" ? "badge-less" : p.condition === "Extra rickety" ? "badge-extra" : p.id === "industrial" ? "badge-light" : ""}`}
                       >
                         {p.badge}
                       </span>
@@ -395,6 +396,13 @@ function App() {
                   {p.name}
                 </button>
                 <p className="product-tagline">{p.tagline}</p>
+                {p.condition !== "Rickety" && (
+                  <span
+                    className={`condition-tag ${p.condition === "Less rickety" ? "less" : "extra"}`}
+                  >
+                    {p.condition}
+                  </span>
+                )}
                 <p className="joint-note">
                   <span>WEAKEST LINK</span>
                   {p.wobble}
@@ -495,6 +503,7 @@ function App() {
             </p>
           </div>
         </section>
+        <RoomPreview onAdd={add} />
         <section className="philosophy" id="philosophy">
           <div className="philosophy-left">
             <div className="eyebrow">A SOLID PHILOSOPHY. MOSTLY.</div>
@@ -591,6 +600,7 @@ function App() {
               <span>LOOK AROUND</span>
               <a href="#collection">All stools</a>
               <a href="#frayed-rope">Complimentary Frayed Rope</a>
+              <a href="#room-preview">The imaginary room planner</a>
               <a href="#philosophy">Our philosophy</a>
             </div>
             <div>
@@ -675,6 +685,10 @@ function App() {
               </div>
               <p>{product.description}</p>
               <dl className="specs">
+                <div>
+                  <dt>A little character</dt>
+                  <dd>{product.condition}</dd>
+                </div>
                 <div>
                   <dt>Material</dt>
                   <dd>{product.material}</dd>

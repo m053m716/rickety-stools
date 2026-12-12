@@ -3,6 +3,7 @@ export const products = [
     id: "farmhouse",
     name: "The Farmhouse Wobbler",
     category: "Rustic",
+    condition: "Rickety",
     tagline: "Reclaimed oak. One very loosely held opinion.",
     description:
       "Weathered oak and a well-worn saddle seat. Look a little closer: one leg is working its way out of a split socket, and the front stretcher has quietly let go. Countryside character, held together by habit.",
@@ -16,6 +17,7 @@ export const products = [
     id: "industrial",
     name: "The Industrial Swayer",
     category: "Industrial",
+    condition: "Rickety",
     tagline: "Steel resolve. One bolt short of commitment.",
     description:
       "A timeworn steel silhouette, rust at the joints, and a mounting bracket with a conspicuously missing bolt. One footrest weld has already resigned. A workshop original with very little keeping it together.",
@@ -29,6 +31,7 @@ export const products = [
     id: "midcentury",
     name: "The Mid-Century Tilter",
     category: "Mid-century",
+    condition: "Rickety",
     tagline: "Good design. A leg considering its options.",
     description:
       "Sculptural walnut meets a mustard seat, a split mounting block, and a threaded leg making a slow exit. The loose stretcher adds a little percussion. A conversation piece with a screw or two to spare.",
@@ -42,6 +45,7 @@ export const products = [
     id: "boho",
     name: "The Boho Drifter",
     category: "Boho",
+    condition: "Rickety",
     tagline: "Free spirit. Freer bindings.",
     description:
       "Handwoven rattan, brittle cane, and bindings that are starting to unravel at the leg socket. The footrest has lost its attachment. Bohemian character, with a very relaxed approach to staying in one piece.",
@@ -55,6 +59,7 @@ export const products = [
     id: "crooked-cottage",
     name: "The Creaky Cottager",
     category: "Rustic",
+    condition: "Rickety",
     tagline: "Cottage charm. A peg with somewhere else to be.",
     description:
       "Honey-colored pine and little traces of sage paint. A loose dowel, split socket, and leg sliding out of its mortise make this an especially vocal piece of country furniture.",
@@ -68,6 +73,7 @@ export const products = [
     id: "barnyard",
     name: "The Barnyard Rattler",
     category: "Rustic",
+    condition: "Rickety",
     tagline: "Barn-raised. Barely held together.",
     description:
       "A stout oak plank seat, the last traces of barn-red paint, and one chunky leg almost out of its cracked mortise. The joining peg is following it out. Plenty of barnwood, very little agreement between the parts.",
@@ -81,6 +87,7 @@ export const products = [
     id: "saltbox",
     name: "The Saltbox Shuffler",
     category: "Rustic",
+    condition: "Rickety",
     tagline: "Sun-bleached timber. Sea-loosened joints.",
     description:
       "Silvered wood and weathered whitewash, worn by an entirely fictional sea breeze. A splintered socket and an exposed tenon suggest the front leg is just passing through.",
@@ -94,6 +101,7 @@ export const products = [
     id: "orchard",
     name: "The Orchard Oddball",
     category: "Rustic",
+    condition: "Rickety",
     tagline: "Three legs. Two firm commitments.",
     description:
       "A low, live-edge elm seat perched on three branch legs. One is almost out of a cracked socket, and its little wooden wedge has made it to the floor. Knots, natural grain, and a rather temporary arrangement.",
@@ -107,6 +115,7 @@ export const products = [
     id: "foundry",
     name: "The Foundry Fidget",
     category: "Industrial",
+    condition: "Rickety",
     tagline: "Old workshop soul. A mounting plate in retreat.",
     description:
       "A dark timber seat, weathered iron, and mounting screws with plenty of stories. One plate is pulling out of the wood and the stretcher has come adrift. The patina is holding up better than the hardware.",
@@ -120,6 +129,7 @@ export const products = [
     id: "seventies",
     name: "The Seventies Squeaker",
     category: "Mid-century",
+    condition: "Rickety",
     tagline: "Vintage leather. A distinctly loose leg.",
     description:
       "Cognac leather, mellow walnut, and aged brass feet. Beneath that handsome seat, a leg is pulling out of its split mounting block. The seventies called; they would like their dowel back.",
@@ -133,6 +143,7 @@ export const products = [
     id: "wicker-wanderer",
     name: "The Wicker Wanderer",
     category: "Boho",
+    condition: "Rickety",
     tagline: "A little woven. A little coming undone.",
     description:
       "A slouchy wicker seat, brittle cane, and a front leg held in place by a few unraveling strips. The footrest has stopped participating. Warm, tactile, and coming apart at a leisurely pace.",
@@ -146,6 +157,7 @@ export const products = [
     id: "patchwork",
     name: "The Patchwork Ponderer",
     category: "Rustic",
+    condition: "Rickety",
     tagline: "Four salvaged legs. One very poor fit.",
     description:
       "Oak and walnut offcuts meet four rescued legs. The duck-egg-blue one is a little too small for its socket, and the shim meant to help is sliding out. A beautifully mismatched idea with an especially loose ending.",
@@ -154,6 +166,90 @@ export const products = [
     badge: "BEAUTIFULLY MISMATCHED",
     image: "/images/patchwork-rickety.webp",
     wobble: "An undersized tenon, optimistically shimmed",
+  },
+  {
+    id: "industrial-extra",
+    name: "The Last-Bolt Loyalist",
+    category: "Industrial",
+    condition: "Extra rickety",
+    tagline: "One bolt. An unreasonable amount of optimism.",
+    description:
+      "Oxblood paint, rusty iron, and a mounting bracket making a very public exit. The footrest rail has already let go. Our extra-rickety factory find has a great deal of history and very little hardware left to tell it.",
+    material: "Distressed steel & iron",
+    height: 75,
+    badge: "EXTRA RICKETY",
+    image: "/images/industrial-extra.webp",
+    wobble: "The last bolt, doing its best",
+  },
+  {
+    id: "industrial-less",
+    name: "The Union Break",
+    category: "Industrial",
+    condition: "Less rickety",
+    tagline: "For if you’re less sure.",
+    description:
+      "A chunky oak saddle, weathered green iron, and a complete set of crossbars. A loose washer contributes just a little character. The less-rickety option for an imaginary workshop with slightly firmer convictions.",
+    material: "Honey oak & painted iron",
+    height: 64,
+    badge: "LESS RICKETY",
+    image: "/images/industrial-less.webp",
+    wobble: "A washer with a little wiggle room",
+  },
+  {
+    id: "midcentury-extra",
+    name: "The Loose-Screw Lounge",
+    category: "Mid-century",
+    condition: "Extra rickety",
+    tagline: "Beautiful walnut. A leg on its way out.",
+    description:
+      "Burnt-orange bouclé, a sculpted walnut back, and a threaded leg almost out of its socket. One stretcher dangles from the other end. Extra-rickety, exceptionally photogenic, and entirely imaginary.",
+    material: "Walnut, bouclé & brass",
+    height: 69,
+    badge: "EXTRA RICKETY",
+    image: "/images/midcentury-extra.webp",
+    wobble: "A mounting screw in its final chapter",
+  },
+  {
+    id: "midcentury-less",
+    name: "The Cautious Classic",
+    category: "Mid-century",
+    condition: "Less rickety",
+    tagline: "For if you’re less sure.",
+    description:
+      "Olive velvet, mellow walnut, and four legs that are mostly on the same page. A tiny peeking dowel keeps things interesting. Our less-rickety take on a very good-looking pretend classic.",
+    material: "Walnut & olive velvet",
+    height: 67,
+    badge: "LESS RICKETY",
+    image: "/images/midcentury-less.webp",
+    wobble: "One discreetly peeking dowel",
+  },
+  {
+    id: "boho-extra",
+    name: "The Unraveling Optimist",
+    category: "Boho",
+    condition: "Extra rickety",
+    tagline: "Free spirit. Almost-free leg.",
+    description:
+      "An airy peacock back, honey-colored cane, and a few unraveling strips making their last stand at a leg joint. A dangling footrest completes this extra-rickety, beautifully undone little daydream.",
+    material: "Aged rattan & cane",
+    height: 73,
+    badge: "EXTRA RICKETY",
+    image: "/images/boho-extra.webp",
+    wobble: "Bindings one strand from a farewell",
+  },
+  {
+    id: "boho-less",
+    name: "The Tentative Daydream",
+    category: "Boho",
+    condition: "Less rickety",
+    tagline: "For if you’re less sure.",
+    description:
+      "Pale woven seagrass, stout blond-wood legs, and a soft little fray at the edge. This less-rickety option brings the bohemian character with a more modest commitment to coming undone. Still a $0 demo, naturally.",
+    material: "Seagrass, jute & blond wood",
+    height: 56,
+    badge: "LESS RICKETY",
+    image: "/images/boho-less.webp",
+    wobble: "Just a little loose at the edges",
   },
 ] as const;
 export type Product = (typeof products)[number];

@@ -7,7 +7,7 @@ import { products } from "./src/store.ts";
 const previewStool = products[Math.floor(Math.random() * products.length)];
 const previewImage = new URL(previewStool.image, "https://ricketystools.com")
   .href;
-const previewAlt = `${previewStool.name}: a rustic ${previewStool.material.toLowerCase()} stool with visibly loose joints.`;
+const previewAlt = `${previewStool.name}: a ${previewStool.condition.toLowerCase()} ${previewStool.material.toLowerCase()} stool from our fictional collection.`;
 
 export default defineConfig({
   plugins: [

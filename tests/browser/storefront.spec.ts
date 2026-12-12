@@ -1,6 +1,104 @@
 import { test, expect } from "@playwright/test";
 import { products } from "../../src/store";
 
+test("interactive room renders, changes locations and styles, and adds the chosen look", async ({
+  page,
+}) => {
+  const errors: string[] = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  await page.goto("/");
+  const planner = page.locator("#room-preview");
+  await planner.scrollIntoViewIfNeeded();
+  await expect(page.locator(".room-canvas-shell")).toHaveAttribute(
+    "data-renderer-state",
+    "ready",
+    { timeout: 20000 },
+  );
+  const canvas = planner.locator("canvas");
+  await expect(canvas).toBeVisible();
+  const loft = await canvas.screenshot();
+  await page.getByRole("button", { name: "Sunroom", exact: true }).click();
+  await expect(page.locator(".room-canvas-shell")).toHaveAttribute(
+    "data-room",
+    "sunroom",
+  );
+  await expect
+    .poll(async () => !(await canvas.screenshot()).equals(loft))
+    .toBe(true);
+  await page.getByRole("button", { name: "Potting Shed", exact: true }).click();
+  await page
+    .getByLabel("Your stool", { exact: true })
+    .selectOption("boho-less");
+  await expect(page.locator(".room-condition")).toContainText(
+    "For if you’re less sure.",
+  );
+  await page.getByRole("button", { name: "Outline", exact: true }).click();
+  await expect(
+    page.getByRole("button", { name: "Outline", exact: true }),
+  ).toHaveAttribute("aria-pressed", "true");
+  const beforeRotate = await canvas.screenshot();
+  await page.getByRole("button", { name: "Rotate room left" }).click();
+  await expect
+    .poll(async () => !(await canvas.screenshot()).equals(beforeRotate))
+    .toBe(true);
+  await page.getByRole("button", { name: "Zoom room in" }).click();
+  await page.getByRole("button", { name: "Reset room view" }).click();
+  await page.getByRole("button", { name: "Materials", exact: true }).click();
+  await page
+    .getByLabel("Complimentary rope finish", { exact: true })
+    .selectOption("Weathered fray");
+  await page
+    .getByRole("checkbox", { name: /Hang a little character/ })
+    .uncheck();
+  await page.getByRole("checkbox", { name: /Hang a little character/ }).check();
+  await page.getByRole("button", { name: "Add this look to demo bag" }).click();
+  await page.getByRole("button", { name: "Shopping bag, 1 items" }).click();
+  await expect(page.getByRole("dialog")).toContainText(
+    "The Tentative Daydream",
+  );
+  await expect(page.getByLabel("Rope for The Tentative Daydream")).toHaveValue(
+    "Weathered fray",
+  );
+  await expect(page.locator(".cart-summary .total")).toContainText("$0.00");
+  expect(errors).toEqual([]);
+});
+
+test("room planner keeps its choices usable when WebGL is unavailable", async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    const original = HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement,
+      kind: string,
+      ...args: any[]
+    ) {
+      if (
+        kind === "webgl" ||
+        kind === "webgl2" ||
+        kind === "experimental-webgl"
+      )
+        return null;
+      return original.apply(this, [kind, ...args] as any);
+    } as typeof original;
+  });
+  await page.goto("/");
+  await page.locator("#room-preview").scrollIntoViewIfNeeded();
+  await expect(page.locator(".room-canvas-shell")).toHaveAttribute(
+    "data-renderer-state",
+    "unsupported",
+    { timeout: 15000 },
+  );
+  await expect(page.locator(".room-fallback")).toContainText(
+    "3D preview isn’t available",
+  );
+  await page
+    .getByLabel("Your stool", { exact: true })
+    .selectOption("industrial-less");
+  await page.getByRole("button", { name: "Add this look to demo bag" }).click();
+  await page.getByRole("button", { name: "Shopping bag, 1 items" }).click();
+  await expect(page.getByRole("dialog")).toContainText("The Union Break");
+});
+
 test("SMS preview metadata is present in the HTML and points to a real inventory photo", async ({
   request,
 }) => {
@@ -85,13 +183,26 @@ test("collection filtering and browser-only profile", async ({ page }) => {
   page.on("pageerror", (error) => errors.push(error.message));
   await page.goto("/");
   await page.getByRole("button", { name: "Industrial", exact: true }).click();
-  await expect(page.locator(".product-card")).toHaveCount(2);
+  await expect(page.locator(".product-card")).toHaveCount(4);
   await expect(page.locator(".product-title")).toHaveText([
     "The Industrial Swayer",
     "The Foundry Fidget",
+    "The Last-Bolt Loyalist",
+    "The Union Break",
   ]);
+  for (const category of ["Industrial", "Mid-century", "Boho"]) {
+    await page.getByRole("button", { name: category, exact: true }).click();
+    await expect(page.locator(".product-card")).toHaveCount(4);
+    await expect(page.locator(".condition-tag.extra")).toHaveCount(1);
+    await expect(page.locator(".condition-tag.less")).toHaveCount(1);
+    await expect(
+      page
+        .locator(".product-tagline")
+        .filter({ hasText: "For if you’re less sure." }),
+    ).toHaveCount(1);
+  }
   await page.getByRole("button", { name: /All stools/ }).click();
-  await expect(page.locator(".product-card")).toHaveCount(12);
+  await expect(page.locator(".product-card")).toHaveCount(18);
   await page.getByLabel("Sort products").selectOption("height");
   await expect(page.locator(".product-title").first()).toHaveText(
     "The Orchard Oddball",
