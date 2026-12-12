@@ -1,6 +1,7 @@
 import { expect, test } from "bun:test";
 import { cartStack } from "../src/cart-stack";
 import { products } from "../src/store";
+import { stoolShape } from "../src/stool-shape";
 
 test("bag stacks preserve product styles and quantities", () => {
   const entries = cartStack([
@@ -12,16 +13,23 @@ test("bag stacks preserve product styles and quantities", () => {
   ]);
   expect(entries[1].y).toBeGreaterThan(entries[0].y);
   expect(entries[2].y).toBeGreaterThan(entries[1].y);
-  expect(entries[1].yaw).not.toBe(entries[0].yaw);
+  for (const entry of entries.slice(1)) {
+    const below = entries[entry.support!];
+    const shape = stoolShape(entry.product);
+    const support = stoolShape(below.product);
+    expect(entry.y + shape.footBottom * entry.scale).toBeCloseTo(below.y + support.seatTop * below.scale + 0.004 * entry.scale, 5);
+    const outerFoot = (shape.foot + shape.radius) * entry.scale;
+    expect(Math.hypot(outerFoot / (support.halfWidth * below.scale), outerFoot / (support.halfDepth * below.scale))).toBeLessThan(1);
+  }
 });
 
-test("a seventh stool starts another tower and removed quantities disappear", () => {
+test("a fifth stool starts another tower and removed quantities disappear", () => {
   const item = { id: "farmhouse", quantity: 7, rope: "Natural fray" as const };
   const entries = cartStack([item]);
   expect(entries).toHaveLength(7);
-  expect(entries[5].y).toBeGreaterThan(0);
-  expect(entries[6].y).toBe(0);
-  expect(entries[6].x).not.toBe(entries[0].x);
+  expect(entries[3].support).toBe(2);
+  expect(entries[4].support).toBeNull();
+  expect(entries[4].x).not.toBe(entries[0].x);
   expect(cartStack([{ ...item, quantity: 2 }])).toHaveLength(2);
   expect(cartStack([])).toEqual([]);
 });

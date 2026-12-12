@@ -7,10 +7,11 @@
     "dev": "bun --bun vite --host 127.0.0.1",
     "build": "tsc --noEmit && vite build",
     "start": "bun server.ts",
-    "test": "bun test tests/store.test.ts tests/stool-motion.test.ts tests/cart-stack.test.ts",
+    "test": "bun test tests/store.test.ts tests/stool-motion.test.ts tests/cart-stack.test.ts tests/stack-physics.test.ts",
     "test:browser": "playwright test"
   },
   "dependencies": {
+    "@dimforge/rapier3d-compat": "0.21.0",
     "@vitejs/plugin-react": "latest",
     "lucide-react": "latest",
     "react": "latest",

@@ -4,6 +4,7 @@ import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import type { Product, CartItem } from "./store";
 import { createStoolMotion, type StoolInteraction } from "./stool-motion";
 import { cartStack } from "./cart-stack";
+import type { StackPhysics, StackHit } from "./stack-physics";
 
 export type RoomLocation = "loft" | "sunroom" | "shed";
 export type RoomOptions = {
@@ -570,21 +571,25 @@ function createRoom(options: RoomOptions) {
     }
   }
   const entries = cartStack(options.cart);
-  const stool = entries.length > 1
-    ? createBagStack(options, entries)
-    : createStool({ ...options, product: entries[0]?.product ?? options.product });
+  const visual = entries.length > 1 ? createBagStack(options, entries) : null;
+  const stool = visual?.stool ?? createStool({ ...options, product: entries[0]?.product ?? options.product });
   room.add(stool);
-  return { room, stool, entries };
+  return { room, stool, entries, visual };
 }
 
 function createBagStack(options: RoomOptions, entries: ReturnType<typeof cartStack>) {
   const stack = new THREE.Group();
   stack.position.copy(stoolCenter);
   const matrix = new THREE.Matrix4();
+  const transforms = entries.map((entry) => ({
+    position: point(entry.x, entry.y, entry.z),
+    rotation: new THREE.Quaternion().setFromAxisAngle(up, entry.yaw),
+  }));
+  const slots: { instances: THREE.InstancedMesh; indices: number[] }[] = [];
   // Merge each prototype by material and instance its repeated copies. The
   // largest bag stays a small number of draw calls rather than thousands.
   for (const product of new Set(entries.map((entry) => entry.product))) {
-    const copies = entries.filter((entry) => entry.product === product);
+    const copies = entries.map((entry, index) => ({ entry, index })).filter(({ entry }) => entry.product === product);
     const prototype = createStool({ ...options, product });
     const surfaces = new Map<THREE.Material, THREE.BufferGeometry[]>();
     prototype.traverse((object) => {
@@ -601,7 +606,7 @@ function createBagStack(options: RoomOptions, entries: ReturnType<typeof cartSta
       const merged = mergeGeometries(geometries, false)!;
       for (const geometry of geometries) geometry.dispose();
       const instances = new THREE.InstancedMesh(merged, surface, copies.length);
-      copies.forEach((entry, index) => {
+      copies.forEach(({ entry }, index) => {
         matrix.compose(
           point(entry.x, entry.y, entry.z),
           new THREE.Quaternion().setFromEuler(new THREE.Euler(0, entry.yaw, 0)),
@@ -613,10 +618,31 @@ function createBagStack(options: RoomOptions, entries: ReturnType<typeof cartSta
       instances.computeBoundingBox();
       instances.computeBoundingSphere();
       instances.castShadow = instances.receiveShadow = true;
+      instances.userData.stackIndices = copies.map((copy) => copy.index);
+      slots.push({ instances, indices: instances.userData.stackIndices });
       stack.add(instances);
     }
   }
-  return stack;
+  return {
+    stool: stack,
+    setPose(index: number, position: { x: number; y: number; z: number }, rotation: { x: number; y: number; z: number; w: number }) {
+      transforms[index].position.set(position.x, position.y, position.z);
+      transforms[index].rotation.set(rotation.x, rotation.y, rotation.z, rotation.w);
+    },
+    commit() {
+      for (const { instances, indices } of slots) {
+        indices.forEach((entryIndex, index) => {
+          const pose = transforms[entryIndex];
+          const scale = entries[entryIndex].scale;
+          matrix.compose(pose.position, pose.rotation, point(scale, scale, scale));
+          instances.setMatrixAt(index, matrix);
+        });
+        instances.instanceMatrix.needsUpdate = true;
+        instances.computeBoundingBox();
+        instances.computeBoundingSphere();
+      }
+    },
+  };
 }
 
 function disposeObject(object: THREE.Object3D) {
@@ -696,6 +722,9 @@ export function createRoomRenderer(
   let stage: THREE.Group | null = null;
   let stool: THREE.Group | null = null;
   let motion: ReturnType<typeof createStoolMotion> | null = null;
+  let physics: StackPhysics | null = null;
+  let visual: ReturnType<typeof createBagStack> | null = null;
+  let version = 0;
   const raycaster = new THREE.Raycaster();
   const pointer = new THREE.Vector2();
   const glowMaterials = new Map<THREE.MeshStandardMaterial, { color: THREE.Color; intensity: number }>();
@@ -707,7 +736,8 @@ export function createRoomRenderer(
     frame = null;
     if (disposed || !visible) return;
     const moving = controls.update();
-    const shaking = motion?.tick(now);
+    const shaking = physics ? physics.tick(now) : motion?.tick(now);
+    if (physics) visual?.commit();
     renderer.render(scene, camera);
     if (moving || shaking) requestRender();
   };
@@ -720,6 +750,8 @@ export function createRoomRenderer(
     controls.target.set(0, 1.28, -0.1);
     controls.update();
     motion?.reset();
+    physics?.reset();
+    visual?.commit();
     requestRender();
   };
   const setHovered = (value: boolean) => {
@@ -733,26 +765,28 @@ export function createRoomRenderer(
     requestRender();
   };
   const hitStool = (event: MouseEvent) => {
-    if (!stool) return false;
+    if (!stool) return null;
     const bounds = renderer.domElement.getBoundingClientRect();
     pointer.set(((event.clientX - bounds.left) / bounds.width) * 2 - 1, -((event.clientY - bounds.top) / bounds.height) * 2 + 1);
     scene.updateMatrixWorld(true);
     camera.updateMatrixWorld();
     raycaster.setFromCamera(pointer, camera);
-    return raycaster.intersectObject(stool, true).length > 0;
+    return raycaster.intersectObject(stool, true)[0] ?? null;
   };
-  const shake = () => {
-    motion?.shake(performance.now());
+  const shake = (hit?: StackHit) => {
+    if (physics) physics.impulse(hit); else motion?.shake(performance.now());
     requestRender();
   };
   const pointerMove = (event: PointerEvent) => {
-    if (event.pointerType !== "touch") setHovered(hitStool(event));
+    if (event.pointerType !== "touch") setHovered(!!hitStool(event));
   };
   const pointerLeave = () => setHovered(false);
   const contextMenu = (event: MouseEvent) => {
-    if (!hitStool(event)) return;
+    const hit = hitStool(event);
+    if (!hit) return;
     event.preventDefault();
-    shake();
+    const index = hit.instanceId === undefined ? undefined : hit.object.userData.stackIndices?.[hit.instanceId];
+    shake(index === undefined ? undefined : { index, point: stool!.worldToLocal(hit.point.clone()) });
   };
   renderer.domElement.addEventListener("pointermove", pointerMove);
   renderer.domElement.addEventListener("pointerleave", pointerLeave);
@@ -781,6 +815,11 @@ export function createRoomRenderer(
   return {
     update(options) {
       if (disposed) return;
+      const current = ++version;
+      physics?.dispose();
+      physics = null;
+      motion = null;
+      visual = null;
       setHovered(false);
       glowMaterials.clear();
       if (stage) {
@@ -788,6 +827,7 @@ export function createRoomRenderer(
         disposeObject(stage);
       }
       const room = createRoom(options);
+      visual = room.visual;
       stage = room.room;
       stool = room.stool;
       stool.traverse((object) => {
@@ -801,8 +841,28 @@ export function createRoomRenderer(
         ? room.entries.some((entry) => entry.product.condition === "Extra rickety") ? "Extra rickety"
           : room.entries.every((entry) => entry.product.condition === "Less rickety") ? "Less rickety" : "Rickety"
         : options.product.condition;
-      motion = createStoolMotion(stool, condition, onInteraction, window.matchMedia("(prefers-reduced-motion: reduce)").matches, room.entries.length > 1);
-      motion.reset();
+      const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (room.visual) {
+        onInteraction({ state: "preparing", shakes: 0, physical: true });
+        import("./stack-physics").then((module) =>
+          module.createStackPhysics(room.entries, room.visual!.setPose, onInteraction, reduced),
+        ).then((simulation) => {
+          if (disposed || current !== version) { simulation.dispose(); return; }
+          physics = simulation;
+          physics.reset();
+          visual?.commit();
+          requestRender();
+        }).catch((error) => {
+          if (disposed || current !== version) return;
+          console.warn("The stack physics could not start; using the simple wobble.", error);
+          motion = createStoolMotion(room.stool, condition, onInteraction, reduced, true);
+          motion.reset();
+          requestRender();
+        });
+      } else {
+        motion = createStoolMotion(stool, condition, onInteraction, reduced);
+        motion.reset();
+      }
       scene.add(stage);
       renderer.setClearColor(
         options.location === "sunroom"
@@ -835,6 +895,8 @@ export function createRoomRenderer(
     shake,
     dispose() {
       disposed = true;
+      version++;
+      physics?.dispose();
       if (frame !== null) cancelAnimationFrame(frame);
       observer.disconnect();
       visibility.disconnect();

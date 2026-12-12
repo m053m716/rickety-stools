@@ -160,6 +160,8 @@ export default function RoomPreview({
             data-shake-count={interaction.shakes}
             data-bag-count={bagCount}
             data-visible-stools={Math.max(1, bagCount)}
+            data-dynamics={interaction.physical ? "coupled" : "preset"}
+            data-wobble-edge={interaction.edge}
             style={
               status !== "ready"
                 ? {
@@ -247,12 +249,16 @@ export default function RoomPreview({
             <div>
               <span>Hover to find the stool. Right-click to give it a wobble.</span>
               <span className="room-wobble-status" role="status" aria-live="polite">
-                {interaction.state === "fallen" || interaction.state === "collapsed"
+                {interaction.state === "preparing"
+                  ? "Letting the stack find its balance…"
+                  : interaction.state === "fallen" || interaction.state === "collapsed"
                   ? "That’s the limit of its joinery. Reset to put it back together."
                   : interaction.state === "toppling" || interaction.state === "collapsing"
                     ? "There goes the joinery…"
                     : interaction.shakes > 0
-                      ? `${interaction.shakes} ${interaction.shakes === 1 ? "wobble" : "wobbles"}. A little looser at the joints.`
+                      ? interaction.physical
+                        ? `${interaction.shakes} ${interaction.shakes === 1 ? "nudge" : "nudges"}. Last push: ${interaction.edge} edge.`
+                        : `${interaction.shakes} ${interaction.shakes === 1 ? "wobble" : "wobbles"}. A little looser at the joints.`
                       : "A little nudge goes a long way."}
               </span>
             </div>

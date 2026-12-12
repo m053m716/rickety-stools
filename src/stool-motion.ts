@@ -2,8 +2,11 @@ import * as THREE from "three";
 import type { Product } from "./store";
 
 export type StoolInteraction = {
-  state: "steady" | "shaking" | "toppling" | "collapsing" | "fallen" | "collapsed";
+  state: "preparing" | "steady" | "shaking" | "toppling" | "collapsing" | "fallen" | "collapsed";
   shakes: number;
+  physical?: boolean;
+  edge?: "left" | "right" | "front" | "back";
+  target?: number;
 };
 
 // An illustrative furniture gag: bounded, deterministic animation, not physics.

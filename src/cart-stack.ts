@@ -1,4 +1,5 @@
 import { products, type CartItem, type Product } from "./store";
+import { stoolShape, supportingScale } from "./stool-shape";
 
 export type StackEntry = {
   product: Product;
@@ -7,10 +8,13 @@ export type StackEntry = {
   z: number;
   yaw: number;
   scale: number;
+  tower: number;
+  level: number;
+  support: number | null;
 };
 
-// Nest up to six stools per tower, then start another beside it. Scale the
-// complete arrangement to keep even a full bag inside the little room.
+// Four levels give three coupled contacts. Each upper footprint fits inside
+// the actual seat below; tall backs that obstruct a seat start another tower.
 export function cartStack(items: readonly CartItem[]): StackEntry[] {
   const inventory = items.flatMap((item) => {
     const product = products.find((candidate) => candidate.id === item.id);
@@ -18,26 +22,34 @@ export function cartStack(items: readonly CartItem[]): StackEntry[] {
     return Array.from({ length: Math.max(0, Math.min(9, Math.floor(item.quantity))) }, () => product);
   });
   if (!inventory.length) return [];
-  const levels = Math.min(6, inventory.length);
-  const towers = Math.ceil(inventory.length / 6);
-  const columns = Math.min(3, towers);
-  const rows = Math.ceil(towers / columns);
-  const tallest = Math.max(...inventory.map((product) =>
-    Math.min(1.27, Math.max(0.72, product.height / 62)) +
-    (product.category === "Boho" && !["boho-less", "wicker-wanderer"].includes(product.id) ? 0.77 :
-      product.category === "Mid-century" && product.id !== "seventies" ? 0.38 : 0.12),
-  ));
-  const scale = Math.min(1, 1.98 / (tallest + (levels - 1) * 0.36), 3.6 / (columns * 0.95), 3.1 / (rows * 0.95));
-  return inventory.map((product, index) => {
-    const tower = Math.floor(index / 6);
-    const level = index % 6;
-    return {
-      product,
-      x: ((tower % columns) - (columns - 1) / 2) * 0.95 * scale + Math.sin(level * 2.1) * 0.025 * scale,
-      y: level * 0.36 * scale,
-      z: (Math.floor(tower / columns) - (rows - 1) / 2) * 0.95 * scale,
-      yaw: -0.24 + (level % 2 ? 0.16 : -0.12) * Math.min(1, level),
-      scale,
+  const entries: StackEntry[] = [];
+  const tops: number[] = [];
+  for (const product of inventory) {
+    const tower = tops.findIndex((index) => entries[index].level < 3 && supportingScale(entries[index].product, product) !== null);
+    const support = tower < 0 ? null : tops[tower];
+    const below = support === null ? null : entries[support];
+    const scale = below ? below.scale * supportingScale(below.product, product)! : 1;
+    const shape = stoolShape(product);
+    const entry: StackEntry = {
+      product, scale, support, tower: tower < 0 ? tops.length : tower,
+      level: below ? below.level + 1 : 0,
+      x: 0, z: 0, yaw: -0.24,
+      y: below
+        ? below.y + stoolShape(below.product).seatTop * below.scale - shape.footBottom * scale + 0.004 * scale
+        : -shape.footBottom,
     };
-  });
+    if (tower < 0) tops.push(entries.length); else tops[tower] = entries.length;
+    entries.push(entry);
+  }
+  const columns = Math.ceil(Math.sqrt(tops.length));
+  const rows = Math.ceil(tops.length / columns);
+  const height = Math.max(...entries.map((entry) => entry.y + (stoolShape(entry.product).height + (stoolShape(entry.product).back ? stoolShape(entry.product).backHeight : 0.14)) * entry.scale));
+  const fit = Math.min(1, 1.98 / height, 3.6 / (columns * 0.95), 3.1 / (rows * 0.95));
+  return entries.map((entry) => ({
+    ...entry,
+    x: ((entry.tower % columns) - (columns - 1) / 2) * 0.95 * fit,
+    z: (Math.floor(entry.tower / columns) - (rows - 1) / 2) * 0.95 * fit,
+    y: entry.y * fit - 0.003,
+    scale: entry.scale * fit,
+  }));
 }

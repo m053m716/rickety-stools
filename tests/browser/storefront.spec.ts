@@ -1,6 +1,39 @@
 import { test, expect } from "@playwright/test";
 import { products } from "../../src/store";
 import * as THREE from "three";
+import { cartStack } from "../../src/cart-stack";
+import { stoolShape } from "../../src/stool-shape";
+
+test("right-click chooses the cursor-facing edge on the top physical stool", async ({ page }) => {
+  await page.goto("/");
+  await page.locator("#room-preview").scrollIntoViewIfNeeded();
+  const shell = page.locator(".room-canvas-shell");
+  await expect(shell).toHaveAttribute("data-renderer-state", "ready", { timeout: 20000 });
+  const add = page.getByRole("button", { name: "Add this look to bag" });
+  for (let i = 0; i < 3; i++) await add.click();
+  await expect(shell).toHaveAttribute("data-stool-state", "steady", { timeout: 20000 });
+  await expect(shell).toHaveAttribute("data-dynamics", "coupled");
+  const canvas = page.locator("#room-preview canvas");
+  await canvas.scrollIntoViewIfNeeded();
+  const bounds = (await canvas.boundingBox())!;
+  const entry = cartStack([{ id: "industrial-extra", quantity: 3, rope: "Natural fray" }])[2];
+  const shape = stoolShape(entry.product);
+  const point = new THREE.Vector3(0, shape.seatTop * entry.scale, shape.halfDepth * entry.scale * 0.8)
+    .applyAxisAngle(new THREE.Vector3(0, 1, 0), entry.yaw)
+    .add(new THREE.Vector3(entry.x, entry.y + 0.025, entry.z + 0.48));
+  const camera = new THREE.PerspectiveCamera(39, bounds.width / bounds.height, 0.1, 30);
+  camera.position.set(4.15, 3.05, 5.3);
+  camera.lookAt(0, 1.28, -0.1);
+  camera.updateMatrixWorld();
+  point.project(camera);
+  const x = bounds.x + (point.x + 1) / 2 * bounds.width;
+  const y = bounds.y + (1 - point.y) / 2 * bounds.height;
+  await page.mouse.move(x, y);
+  await expect(canvas).toHaveCSS("cursor", "pointer");
+  await page.mouse.click(x, y, { button: "right" });
+  await expect(shell).toHaveAttribute("data-shake-count", "1");
+  await expect(shell).toHaveAttribute("data-wobble-edge", "front");
+});
 
 test("the 3D bag stack follows quantities, mixed styles, removal, reload, and wobble", async ({ page }) => {
   const errors: string[] = [];
@@ -23,8 +56,11 @@ test("the 3D bag stack follows quantities, mixed styles, removal, reload, and wo
   await page.locator("#room-preview").scrollIntoViewIfNeeded();
   await expect(shell).toHaveAttribute("data-renderer-state", "ready", { timeout: 20000 });
   await expect(shell).toHaveAttribute("data-visible-stools", "3");
-  for (let i = 0; i < 4; i++) await page.getByRole("button", { name: "Give it a wobble" }).click();
-  await expect(shell).toHaveAttribute("data-stool-state", "fallen");
+  await expect(shell).toHaveAttribute("data-stool-state", "steady", { timeout: 20000 });
+  await expect(shell).toHaveAttribute("data-dynamics", "coupled");
+  await page.getByRole("button", { name: "Give it a wobble" }).click();
+  await expect(shell).toHaveAttribute("data-shake-count", "1");
+  await expect(shell).toHaveAttribute("data-wobble-edge", /left|right|front|back/);
   await page.getByRole("button", { name: "Reset room view" }).click();
   await expect(shell).toHaveAttribute("data-visible-stools", "3");
   await page.getByRole("button", { name: "Shopping bag, 3 items" }).click();

@@ -2,7 +2,7 @@ import { defineConfig, devices } from "@playwright/test";
 export default defineConfig({
   testDir: "./tests/browser",
   fullyParallel: true,
-  use: { baseURL: "http://localhost:4174", headless: true },
+  use: { baseURL: process.env.PLAYWRIGHT_BASE_URL || "http://localhost:4174", headless: true },
   projects: [
     {
       name: "desktop",
