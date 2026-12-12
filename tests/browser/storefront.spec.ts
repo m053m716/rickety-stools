@@ -2,6 +2,43 @@ import { test, expect } from "@playwright/test";
 import { products } from "../../src/store";
 import * as THREE from "three";
 
+test("the 3D bag stack follows quantities, mixed styles, removal, reload, and wobble", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  await page.goto("/");
+  await page.locator("#room-preview").scrollIntoViewIfNeeded();
+  const shell = page.locator(".room-canvas-shell");
+  await expect(shell).toHaveAttribute("data-renderer-state", "ready", { timeout: 20000 });
+  const addLook = page.getByRole("button", { name: "Add this look to bag" });
+  await addLook.click();
+  const single = await page.locator("#room-preview canvas").screenshot();
+  await addLook.click();
+  await expect(shell).toHaveAttribute("data-bag-count", "2");
+  await expect.poll(async () => !(await page.locator("#room-preview canvas").screenshot()).equals(single)).toBe(true);
+  await page.getByLabel("Your stool", { exact: true }).selectOption("boho-less");
+  await addLook.click();
+  await expect(shell).toHaveAttribute("data-visible-stools", "3");
+  await expect(page.locator(".room-stack-note")).toContainText("3 stools in your bag");
+  await page.reload();
+  await page.locator("#room-preview").scrollIntoViewIfNeeded();
+  await expect(shell).toHaveAttribute("data-renderer-state", "ready", { timeout: 20000 });
+  await expect(shell).toHaveAttribute("data-visible-stools", "3");
+  for (let i = 0; i < 4; i++) await page.getByRole("button", { name: "Give it a wobble" }).click();
+  await expect(shell).toHaveAttribute("data-stool-state", "fallen");
+  await page.getByRole("button", { name: "Reset room view" }).click();
+  await expect(shell).toHaveAttribute("data-visible-stools", "3");
+  await page.getByRole("button", { name: "Shopping bag, 3 items" }).click();
+  await page.getByRole("button", { name: "Decrease The Last-Bolt Loyalist quantity" }).click();
+  await expect(shell).toHaveAttribute("data-bag-count", "2");
+  await page.getByRole("button", { name: "Remove The Tentative Daydream", exact: true }).click();
+  await expect(shell).toHaveAttribute("data-bag-count", "1");
+  await page.getByRole("button", { name: "Remove The Last-Bolt Loyalist", exact: true }).click();
+  await expect(shell).toHaveAttribute("data-bag-count", "0");
+  await page.getByRole("button", { name: "Close dialog" }).click();
+  await expect(page.locator(".room-stack-note")).toContainText("Add stools to your bag");
+  expect(errors).toEqual([]);
+});
+
 test("stool hover glows, right-clicks collapse it, and Reset restores it", async ({ page }) => {
   await page.goto("/");
   const planner = page.locator("#room-preview");

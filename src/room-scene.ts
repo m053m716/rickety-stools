@@ -1,7 +1,9 @@
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
-import type { Product } from "./store";
+import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
+import type { Product, CartItem } from "./store";
 import { createStoolMotion, type StoolInteraction } from "./stool-motion";
+import { cartStack } from "./cart-stack";
 
 export type RoomLocation = "loft" | "sunroom" | "shed";
 export type RoomOptions = {
@@ -10,6 +12,7 @@ export type RoomOptions = {
   weathered: boolean;
   decorations: boolean;
   outline: boolean;
+  cart: readonly CartItem[];
 };
 export type RoomController = {
   update: (options: RoomOptions) => void;
@@ -566,9 +569,54 @@ function createRoom(options: RoomOptions) {
       );
     }
   }
-  const stool = createStool(options);
+  const entries = cartStack(options.cart);
+  const stool = entries.length > 1
+    ? createBagStack(options, entries)
+    : createStool({ ...options, product: entries[0]?.product ?? options.product });
   room.add(stool);
-  return { room, stool };
+  return { room, stool, entries };
+}
+
+function createBagStack(options: RoomOptions, entries: ReturnType<typeof cartStack>) {
+  const stack = new THREE.Group();
+  stack.position.copy(stoolCenter);
+  const matrix = new THREE.Matrix4();
+  // Merge each prototype by material and instance its repeated copies. The
+  // largest bag stays a small number of draw calls rather than thousands.
+  for (const product of new Set(entries.map((entry) => entry.product))) {
+    const copies = entries.filter((entry) => entry.product === product);
+    const prototype = createStool({ ...options, product });
+    const surfaces = new Map<THREE.Material, THREE.BufferGeometry[]>();
+    prototype.traverse((object) => {
+      if (!(object instanceof THREE.Mesh)) return;
+      object.updateMatrix();
+      const surface = object.material as THREE.Material;
+      const geometries = surfaces.get(surface) ?? [];
+      geometries.push(object.geometry.clone().applyMatrix4(object.matrix));
+      surfaces.set(surface, geometries);
+      object.geometry.dispose();
+    });
+    for (const [surface, geometries] of surfaces) {
+      // The procedural stool uses ungrouped, indexed geometry throughout.
+      const merged = mergeGeometries(geometries, false)!;
+      for (const geometry of geometries) geometry.dispose();
+      const instances = new THREE.InstancedMesh(merged, surface, copies.length);
+      copies.forEach((entry, index) => {
+        matrix.compose(
+          point(entry.x, entry.y, entry.z),
+          new THREE.Quaternion().setFromEuler(new THREE.Euler(0, entry.yaw, 0)),
+          point(entry.scale, entry.scale, entry.scale),
+        );
+        instances.setMatrixAt(index, matrix);
+      });
+      instances.instanceMatrix.needsUpdate = true;
+      instances.computeBoundingBox();
+      instances.computeBoundingSphere();
+      instances.castShadow = instances.receiveShadow = true;
+      stack.add(instances);
+    }
+  }
+  return stack;
 }
 
 function disposeObject(object: THREE.Object3D) {
@@ -577,6 +625,7 @@ function disposeObject(object: THREE.Object3D) {
   const textures = new Set<THREE.Texture>();
   object.traverse((child) => {
     if (!(child instanceof THREE.Mesh)) return;
+    if (child instanceof THREE.InstancedMesh) child.dispose();
     geometries.add(child.geometry);
     for (const surface of Array.isArray(child.material)
       ? child.material
@@ -609,7 +658,7 @@ export function createRoomRenderer(
   renderer.toneMappingExposure = 1.15;
   renderer.domElement.setAttribute(
     "aria-label",
-    "Interactive 3D stool room. Drag to orbit. Right-click the stool to wobble it, or use Give it a wobble. Reset restores it.",
+    "Interactive 3D stool room. Drag to orbit. Right-click a stool to wobble the arrangement, or use Give it a wobble. Reset restores it.",
   );
   renderer.domElement.setAttribute("role", "img");
   container.appendChild(renderer.domElement);
@@ -748,7 +797,11 @@ export function createRoomRenderer(
             glowMaterials.set(surface, { color: surface.emissive.clone(), intensity: surface.emissiveIntensity });
         }
       });
-      motion = createStoolMotion(stool, options.product.condition, onInteraction, window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+      const condition = room.entries.length
+        ? room.entries.some((entry) => entry.product.condition === "Extra rickety") ? "Extra rickety"
+          : room.entries.every((entry) => entry.product.condition === "Less rickety") ? "Less rickety" : "Rickety"
+        : options.product.condition;
+      motion = createStoolMotion(stool, condition, onInteraction, window.matchMedia("(prefers-reduced-motion: reduce)").matches, room.entries.length > 1);
       motion.reset();
       scene.add(stage);
       renderer.setClearColor(

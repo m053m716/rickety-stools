@@ -166,6 +166,12 @@
   font-size: 10px;
   line-height: 1.6;
 }
+.room-stack-note {
+  padding: 0 21px 16px;
+  font-size: 10px;
+  line-height: 1.7;
+  color: #78654e;
+}
 .room-wobble-controls > div {
   flex: 1;
 }

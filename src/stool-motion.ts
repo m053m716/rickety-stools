@@ -12,6 +12,7 @@ export function createStoolMotion(
   condition: Product["condition"],
   onChange: (interaction: StoolInteraction) => void,
   reducedMotion = false,
+  toppleOnly = false,
 ) {
   const origin = stool.position.clone();
   const rotation = stool.rotation.clone();
@@ -57,7 +58,7 @@ export function createStoolMotion(
       const shakes = interaction.shakes + 1;
       publish(
         shakes >= threshold
-          ? condition === "Extra rickety" ? "collapsing" : "toppling"
+          ? condition === "Extra rickety" && !toppleOnly ? "collapsing" : "toppling"
           : "shaking",
         shakes,
       );

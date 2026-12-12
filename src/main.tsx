@@ -498,7 +498,7 @@ function App() {
             </p>
           </div>
         </section>
-        <RoomPreview onAdd={add} />
+        <RoomPreview onAdd={add} cart={store.cart} />
         <section className="philosophy" id="philosophy">
           <div className="philosophy-left">
             <div className="eyebrow">A SOLID PHILOSOPHY. MOSTLY.</div>

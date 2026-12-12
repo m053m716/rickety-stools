@@ -61,6 +61,8 @@ Below the complimentary Frayed Rope feature, a Three.js room planner places a st
 
 The planter hangs directly above the stool on a short overhead arm. Hovering the stool adds a subtle emissive glow and pointer cursor. Right-click the stool, or use **Give it a wobble**, to loosen it: extra-rickety stools collapse on the fourth nudge, regular stools topple on the sixth, and less-rickety stools topple on the ninth. **Reset** restores the model and camera; changing the scene or product options also restores the model. The effect is a deterministic visual animation, not a physical simulation. Reduced-motion preferences shorten the animation and reduce the wobble.
 
+When the bag contains stools, the room displays its actual styles and quantities instead of the single selection preview. Additional stools nest into towers of six, then start neighboring towers. The arrangement scales to fit the room, including the maximum 162-stool bag. Removing items, reloading, or clearing the bag updates the scene; an empty bag restores the selected stool preview. The whole pile glows on hover and topples when nudged enough, using its most rickety stool's threshold. Geometry is merged by material and repeated styles use instancing to keep larger piles efficient.
+
 The Three.js renderer loads when this section approaches the viewport. It renders in response to camera, option, hover, wobble, and size changes, pauses offscreen, and disposes its controls, event listeners, textures, geometries, and GPU resources on cleanup. It uses browser-generated geometry and textures with no model-hosting service. Browsers without WebGL retain the product choices and bag controls. The project remains a static GitHub Pages site.
 
 ## Images and local data

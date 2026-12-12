@@ -18,7 +18,7 @@ import {
   Move3d,
   LoaderCircle,
 } from "lucide-react";
-import { products, type Product, type Rope } from "./store";
+import { products, type Product, type Rope, type CartItem } from "./store";
 import type { RoomLocation } from "./room-scene";
 import type { SceneControls, SceneStatus } from "./StoolScene";
 import type { StoolInteraction } from "./stool-motion";
@@ -72,8 +72,10 @@ class PreviewBoundary extends Component<
 
 export default function RoomPreview({
   onAdd,
+  cart,
 }: {
   onAdd: (product: Product, rope?: Rope) => void;
+  cart: readonly CartItem[];
 }) {
   const [productId, setProductId] = useState("industrial-extra");
   const [location, setLocation] = useState<RoomLocation>("loft");
@@ -87,6 +89,7 @@ export default function RoomPreview({
   const controls = useRef<SceneControls>(null);
   const product = products.find((item) => item.id === productId) ?? products[0];
   const room = locations.find((item) => item.id === location)!;
+  const bagCount = cart.reduce((sum, item) => sum + item.quantity, 0);
   const options = useMemo(
     () => ({
       product,
@@ -94,8 +97,9 @@ export default function RoomPreview({
       weathered: finish === "Weathered fray",
       decorations,
       outline,
+      cart,
     }),
-    [product, location, finish, decorations, outline],
+    [product, location, finish, decorations, outline, cart],
   );
   useEffect(() => {
     if (!section.current) return;
@@ -154,6 +158,8 @@ export default function RoomPreview({
             data-stool={product.id}
             data-stool-state={interaction.state}
             data-shake-count={interaction.shakes}
+            data-bag-count={bagCount}
+            data-visible-stools={Math.max(1, bagCount)}
             style={
               status !== "ready"
                 ? {
@@ -258,6 +264,11 @@ export default function RoomPreview({
             </button>
           </div>
           <p className="room-caption">{room.caption}</p>
+          <p className="room-stack-note" role="status">
+            {bagCount
+              ? `${bagCount} ${bagCount === 1 ? "stool" : "stools"} in your bag. ${bagCount === 1 ? "Room for one more?" : "A growing concern for gravity."} The room follows your bag.`
+              : "Add stools to your bag and watch them stack up here."}
+          </p>
         </div>
         <div className="room-options-panel">
           <div className="eyebrow">DRESS UP THE DAYDREAM</div>
