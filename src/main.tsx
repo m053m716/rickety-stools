@@ -9,7 +9,6 @@ import {
   Plus,
   Minus,
   Check,
-  Truck,
   Package,
   Leaf,
   Menu,
@@ -37,10 +36,10 @@ import RoomPreview from "./RoomPreview";
 type Panel =
   "cart" | "checkout" | "account" | "orders" | "faq" | "privacy" | null;
 const stages = [
-  ["Well received", "Your imaginary stool has made quite an impression."],
-  ["Pretend packed", "Lovingly wrapped in entirely hypothetical packaging."],
-  ["Imaginary transit", "Taking the scenic route through your imagination."],
-  ["Spiritually delivered", "No doorstep required. Thanks for playing along."],
+  ["Selection saved", "Your stool and rope choices are saved in this browser."],
+  ["Packing preview", "A preview of the packing stage."],
+  ["Transit preview", "A preview of the transit stage."],
+  ["Preview complete", "The tracking preview is complete. No delivery is scheduled."],
 ];
 function App() {
   const [store, setStore] = useState<Store>(readStore);
@@ -161,7 +160,7 @@ function App() {
     }));
     setSelectedOrder(order.id);
     setPanel("orders");
-    setToast("Your pretend order is in. Your money is still yours.");
+    setToast("Your selection is saved in this browser.");
   };
   const viewOrder = (order: DemoOrder) => {
     setSelectedOrder(order.id);
@@ -171,9 +170,6 @@ function App() {
     <>
       <div className="announcement">
         <span>Good things come with a little wobble.</span>
-        <span className="announcement-right">
-          EVERYTHING $0. ALWAYS. <span className="tiny-dot" /> DEMO STORE
-        </span>
       </div>
       <header className="header">
         <a className="wordmark" href="#" aria-label="Rickety Stools home">
@@ -193,7 +189,7 @@ function App() {
           <button
             className="icon-button account-button"
             onClick={() => open("account")}
-            aria-label="Your demo account"
+            aria-label="Your account"
           >
             <UserRound size={20} />
           </button>
@@ -228,7 +224,7 @@ function App() {
             Complimentary Frayed Rope
           </a>
           <button onClick={() => open("orders")}>Track an order</button>
-          <button onClick={() => open("account")}>Your demo account</button>
+          <button onClick={() => open("account")}>Your account</button>
         </nav>
       )}
       <main>
@@ -258,7 +254,7 @@ function App() {
               Find your wobble <ArrowUpRight size={18} />
             </button>
             <div className="hero-small">
-              <span className="hero-mini-line" /> Zero dollars. A whole lot of
+              <span className="hero-mini-line" /> A little wear. A whole lot of
               character.
             </div>
           </div>
@@ -267,12 +263,12 @@ function App() {
             <span>Held together by character. Mostly.</span>
           </div>
           <div className="hero-side-note">
-            CRAFTED WITH CHARACTER. PRICED AT NOTHING.
+            CHARACTER IN EVERY GRAIN.
           </div>
         </section>
         <div className="promise-strip">
           <span>
-            <Truck size={17} /> Free shipping. In theory.
+            <Check size={17} /> Perfectly imperfect.
           </span>
           <span>
             <Package size={17} /> Unmistakable character.
@@ -281,7 +277,7 @@ function App() {
             <Leaf size={17} /> Reclaimed. Reimagined. Rickety.
           </span>
           <span className="promise-last">
-            <span className="orange-star">✳</span> 100% free. 100% a bit.
+            <span className="orange-star">✳</span> A little room for the unexpected.
           </span>
         </div>
         <a className="rope-announcement" href="#frayed-rope">
@@ -409,7 +405,7 @@ function App() {
                 </p>
                 <div className="product-bottom">
                   <span className="price">
-                    $0.00 <span>On the house.</span>
+                    $0.00
                   </span>
                   <span
                     className="wobble-mark"
@@ -427,7 +423,6 @@ function App() {
               <Check size={14} /> Every stool includes a complimentary
               <a href="#frayed-rope">Frayed Rope option.</a>
             </span>
-            <span>Real character. Imaginary transactions.</span>
           </div>
         </section>
         <section
@@ -455,7 +450,7 @@ function App() {
             <p>
               Meet <strong>Frayed Rope</strong>: rustic jute, softly unraveled
               at the ends, and every bit as characterful as your stool. A
-              decorative extra for your imaginary home, complimentary with every
+              decorative extra for your home, complimentary with every
               stool.
             </p>
             <fieldset className="rope-options">
@@ -499,7 +494,7 @@ function App() {
             </button>
             <p className="rope-feature-note">
               Your choice carries into product details and new additions to your
-              bag. Everything stays a demo: no purchase, payment, or shipment.
+              bag.
             </p>
           </div>
         </section>
@@ -518,9 +513,8 @@ function App() {
               joint. A leg considering an early retirement.
             </p>
             <p>
-              So we made a home for the beautifully imperfect.
-              <br />
-              Then we made everything free. You’re welcome.
+              So we made a home for the beautifully imperfect. For warm wood,
+              worn edges, and the small details that make a room your own.
             </p>
             <button className="text-link" onClick={() => open("faq")}>
               There’s a story behind the wobble <ArrowUpRight size={17} />
@@ -528,50 +522,49 @@ function App() {
           </div>
           <div className="philosophy-right">
             <span className="price-note">
-              OUR VERY COMPLICATED PRICING MODEL
+              A LITTLE GIVE. A LOT OF CHARACTER.
             </span>
             <div className="giant-zero">
-              <span>$</span>0<span className="zero-period">.</span>
+              ≈
             </div>
-            <p>No catch. No card. No actual commerce.</p>
+            <p>There’s beauty in a little irregularity.</p>
             <div className="stamp">
-              ALL CHARACTER
+              PERFECTLY
               <br />
-              <span>NO CHARGE</span>
+              <span>IMPERFECT</span>
               <span className="stamp-star">✳</span>
             </div>
           </div>
         </section>
         <section className="benefits section-wrap">
           <div>
-            <Truck strokeWidth={1.3} />
-            <h3>Free shipping.</h3>
+            <Check strokeWidth={1.3} />
+            <h3>Considered details.</h3>
             <p>
-              It costs nothing to ship nothing.
-              <br /> We pass those savings on to you.
+              Knots, patina, and a little movement.
+              <br /> Character from every angle.
             </p>
           </div>
           <div>
             <Package strokeWidth={1.3} />
-            <h3>Easy non-returns.</h3>
+            <h3>Your kind of character.</h3>
             <p>
-              Changed your mind? That’s okay.
-              <br />
-              Nothing was on its way anyway.
+              Rustic, industrial, mid-century, or boho.
+              <br /> Find the piece that feels at home.
             </p>
           </div>
           <div>
             <Leaf strokeWidth={1.3} />
-            <h3>A lighter footprint.</h3>
+            <h3>A softer finish.</h3>
             <p>
-              No boxes. No trucks. No actual stools.
-              <br /> Just a rather well-furnished idea.
+              Natural jute and gently unraveled ends.
+              <br /> Complimentary Frayed Rope, your way.
             </p>
           </div>
         </section>
         <section className="last-call">
           <div>
-            <div className="eyebrow">TAKE A SEAT. METAPHORICALLY.</div>
+            <div className="eyebrow">MAKE YOURSELF AT HOME</div>
             <h2>
               Your next favorite stool
               <br />
@@ -600,14 +593,14 @@ function App() {
               <span>LOOK AROUND</span>
               <a href="#collection">All stools</a>
               <a href="#frayed-rope">Complimentary Frayed Rope</a>
-              <a href="#room-preview">The imaginary room planner</a>
+              <a href="#room-preview">The room planner</a>
               <a href="#philosophy">Our philosophy</a>
             </div>
             <div>
               <span>MAKE YOURSELF AT HOME</span>
-              <button onClick={() => open("account")}>Your demo account</button>
+              <button onClick={() => open("account")}>Your account</button>
               <button onClick={() => open("orders")}>
-                Track a pretend order
+                Track an order
               </button>
             </div>
             <div>
@@ -621,16 +614,12 @@ function App() {
           <span>
             © {new Date().getFullYear()} Rickety Stools. All wobbles reserved.
           </span>
-          <span>
-            <span className="status-dot" /> A DEMO STORE. NO REAL PURCHASES.
-            EVER.
-          </span>
           <a href="#">Back to top ↑</a>
         </div>
       </footer>
       {storageWarning && (
         <div className="storage-warning" role="status">
-          Browser storage is unavailable. Your demo will reset when you leave.
+          Browser storage is unavailable. Your selections will reset when you leave.
         </div>
       )}
       {toast && (
@@ -681,7 +670,7 @@ function App() {
               <h2 id="dialog-title">{product.name}</h2>
               <p className="detail-tagline">{product.tagline}</p>
               <div className="detail-price">
-                $0.00 <span>Always complimentary.</span>
+                $0.00
               </div>
               <p>{product.description}</p>
               <dl className="specs">
@@ -716,7 +705,7 @@ function App() {
               </label>
               <p className="field-note">
                 Natural or weathered jute, with softly frayed ends. Optional,
-                decorative, and $0.00 with your demo stool.
+                decorative, and complimentary with your stool.
               </p>
               <button
                 className="button button-dark full-width"
@@ -726,11 +715,8 @@ function App() {
                   setPanel("cart");
                 }}
               >
-                Add to demo bag <Plus size={18} />
+                Add to bag <Plus size={18} />
               </button>
-              <p className="demo-note">
-                Just a demo. No payment. Nothing ships.
-              </p>
             </div>
           </div>
         )}
@@ -815,10 +801,6 @@ function App() {
                     <span>Subtotal</span>
                     <span>$0.00</span>
                   </div>
-                  <div>
-                    <span>Imaginary shipping</span>
-                    <span>On us</span>
-                  </div>
                   <div className="total">
                     <span>Total</span>
                     <span>$0.00</span>
@@ -827,11 +809,8 @@ function App() {
                     className="button button-dark full-width"
                     onClick={() => open("checkout")}
                   >
-                    Try demo checkout <ArrowRight size={18} />
+                    Checkout <ArrowRight size={18} />
                   </button>
-                  <p className="demo-note">
-                    No payment. No purchase. No actual shipment.
-                  </p>
                 </div>
               </>
             )}
@@ -839,15 +818,8 @@ function App() {
         )}
         {panel === "checkout" && (
           <div className="modal-inner">
-            <div className="eyebrow">THE WORLD’S LEAST EXPENSIVE CHECKOUT</div>
-            <h2 id="dialog-title">Let’s make it imaginary.</h2>
-            <div className="notice">
-              <CheckCircle2 size={20} />
-              <p>
-                This is a playful demo. You won’t pay anything, purchase
-                anything, or receive anything.
-              </p>
-            </div>
+            <div className="eyebrow">YOUR SELECTION</div>
+            <h2 id="dialog-title">Checkout</h2>
             <form onSubmit={placeDemoOrder}>
               <label className="field-label">
                 What should we call you? <span>(optional)</span>
@@ -875,19 +847,23 @@ function App() {
                 ))}
               </div>
               <div className="checkout-total">
-                <span>Your total, forever</span>
+                <span>Total</span>
                 <strong>$0.00</strong>
               </div>
+              <p className="checkout-fine-print" id="checkout-disclosure">
+                This checkout is a demonstration only. No actual sale or purchase
+                takes place, and no payment is collected. No product or service
+                will be delivered or should be expected. Continuing only saves
+                your selection in this browser.
+              </p>
               <button
                 className="button button-orange full-width"
                 disabled={!count}
                 type="submit"
+                aria-describedby="checkout-disclosure"
               >
-                Create a pretend order <ArrowRight size={18} />
+                Save selection <ArrowRight size={18} />
               </button>
-              <p className="demo-note">
-                Saved in this browser only. This does not place a real order.
-              </p>
             </form>
             <button className="back-link" onClick={() => open("cart")}>
               ← Back to your bag
@@ -903,14 +879,14 @@ function App() {
                 : "Make yourself at home."}
             </h2>
             <p className="modal-lead">
-              Your very own corner of the wobble. Save a demo profile and
-              revisit your pretend orders in this browser.
+              Your very own corner of the wobble. Save a profile and
+              revisit your selections in this browser.
             </p>
             <div className="notice">
               <UserRound size={20} />
               <p>
-                Demo profiles are local to this browser. No email, password, or
-                real account required.
+                Your profile is saved in this browser. No email or password
+                required.
               </p>
             </div>
             <form
@@ -921,7 +897,7 @@ function App() {
                   ...s,
                   profile: { name: profileName.trim() },
                 }));
-                setToast("Your demo profile is saved. Welcome to the wobble.");
+                setToast("Your profile is saved. Welcome to the wobble.");
               }}
             >
               <label className="field-label">
@@ -936,14 +912,14 @@ function App() {
                 />
               </label>
               <button className="button button-dark full-width" type="submit">
-                {store.profile ? "Update demo profile" : "Create demo profile"}{" "}
+                {store.profile ? "Update profile" : "Create profile"}{" "}
                 <ArrowRight size={18} />
               </button>
             </form>
             {store.profile && (
               <div className="account-links">
                 <button className="text-link" onClick={() => open("orders")}>
-                  My pretend orders ({store.orders.length}){" "}
+                  My saved selections ({store.orders.length}){" "}
                   <ArrowUpRight size={16} />
                 </button>
                 <button
@@ -951,7 +927,7 @@ function App() {
                   onClick={() => {
                     setStore((s) => ({ ...s, profile: null }));
                     setProfileName("");
-                    setToast("Signed out of your demo profile.");
+                    setToast("Signed out of your profile.");
                   }}
                 >
                   Sign out <LogOut size={15} />
@@ -967,14 +943,13 @@ function App() {
         {panel === "orders" && (
           <div className="modal-inner orders-inner">
             <div className="eyebrow">
-              GOING ABSOLUTELY NOWHERE. BEAUTIFULLY.
+              YOUR SAVED SELECTIONS
             </div>
             <h2 id="dialog-title">
-              {activeOrder ? "A very imaginary journey." : "Follow the wobble."}
+              {activeOrder ? "Tracking preview" : "Find your selection."}
             </h2>
             <p className="modal-lead">
-              Track your pretend orders. No real items are packed, shipped, or
-              delivered.
+              Review your saved selections and explore the tracking preview.
             </p>
             {activeOrder ? (
               <>
@@ -982,10 +957,10 @@ function App() {
                   className="back-link"
                   onClick={() => setSelectedOrder(null)}
                 >
-                  ← All pretend orders
+                  ← All saved selections
                 </button>
                 <div className="order-info">
-                  <span className="demo-chip">DEMO ORDER</span>
+                  <span className="demo-chip">TRACKING PREVIEW</span>
                   <strong>{activeOrder.id}</strong>
                   <small>
                     {new Date(activeOrder.created).toLocaleDateString(
@@ -1035,8 +1010,7 @@ function App() {
                   <div className="notice">
                     <CheckCircle2 size={21} />
                     <p>
-                      Imaginary delivery complete. Your real doorstep remains
-                      delightfully uncluttered.
+                      Tracking preview complete. No product or service will be delivered.
                     </p>
                   </div>
                 )}
@@ -1074,12 +1048,12 @@ function App() {
                     if (found) viewOrder(found);
                     else
                       setTrackingError(
-                        "No match in this browser. Try an order below, or create a new demo order.",
+                        "No match in this browser. Try a saved selection below.",
                       );
                   }}
                 >
                   <label className="field-label" htmlFor="tracking-input">
-                    Your demo order number
+                    Your reference number
                   </label>
                   <div>
                     <input
@@ -1094,7 +1068,7 @@ function App() {
                     />
                     <button
                       className="button button-dark"
-                      aria-label="Find demo order"
+                      aria-label="Find saved selection"
                     >
                       <Search size={19} />
                     </button>
@@ -1124,8 +1098,8 @@ function App() {
                 ) : (
                   <div className="empty-state">
                     <Package size={40} strokeWidth={1} />
-                    <h3>No wobbles on the way. Yet.</h3>
-                    <p>Create a pretend order to try tracking.</p>
+                    <h3>No saved selections yet.</h3>
+                    <p>Save a selection at checkout to explore tracking.</p>
                     <button className="text-link" onClick={shop}>
                       Find your stool <ArrowRight size={17} />
                     </button>
@@ -1142,9 +1116,7 @@ function App() {
           <div className="modal-inner">
             <div className="eyebrow">THE METHOD BEHIND THE WOBBLE</div>
             <h2 id="dialog-title">
-              Serious design.
-              <br />
-              Unserious commerce.
+              How it works.
             </h2>
             <div className="faq">
               <h3>Can I actually buy a stool?</h3>
@@ -1155,11 +1127,10 @@ function App() {
               </p>
               <h3>What is complimentary Frayed Rope?</h3>
               <p>
-                Our rustic jute finishing touch is $0.00 with every imaginary
-                stool. Choose Natural Fray or Weathered Fray in the Frayed Rope
+                Our rustic jute finishing touch is complimentary with every
+                stool selection. Choose Natural Fray or Weathered Fray in the Frayed Rope
                 feature, on a product, or in your bag. Prefer just the stool?
-                Select “No rope, thank you.” Your order remains a demo and
-                nothing ships.
+                Select “No rope, thank you.” No products or services are delivered.
               </p>
               <h3>Are these real product photographs?</h3>
               <p>
@@ -1168,8 +1139,8 @@ function App() {
               </p>
               <h3>How does tracking work?</h3>
               <p>
-                Create a pretend order, then advance its imaginary delivery with
-                “Simulate the next step.” It’s all part of the bit.
+                Save a selection at checkout, then explore the tracking preview
+                with “Simulate the next step.” No shipment is created.
               </p>
             </div>
             <button className="button button-dark full-width" onClick={shop}>
@@ -1183,7 +1154,7 @@ function App() {
             <h2 id="dialog-title">Your corner stays yours.</h2>
             <div className="faq">
               <p>
-                Your demo display name, bag, and pretend orders are saved in
+                Your display name, bag, and saved selections are stored in
                 this browser’s local storage. They are never submitted to an
                 ordering or payment service.
               </p>
@@ -1194,7 +1165,7 @@ function App() {
               </p>
               <h3>A fresh start?</h3>
               <p>
-                Remove your saved demo profile, bag, and pretend orders from
+                Remove your saved profile, bag, and selections from
                 this browser. This cannot be undone.
               </p>
             </div>
@@ -1203,17 +1174,17 @@ function App() {
               onClick={() => {
                 if (
                   window.confirm(
-                    "Clear your demo profile, bag, and all pretend orders from this browser?",
+                    "Clear your profile, bag, and all saved selections from this browser?",
                   )
                 ) {
                   setStore({ cart: [], profile: null, orders: [] });
                   setSelectedOrder(null);
-                  setToast("A clean slate. All local demo data cleared.");
+                  setToast("Your local data has been cleared.");
                   close();
                 }
               }}
             >
-              Clear my local demo data <Trash2 size={16} />
+              Clear my local data <Trash2 size={16} />
             </button>
           </div>
         )}

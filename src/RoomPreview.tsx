@@ -119,7 +119,7 @@ export default function RoomPreview({
     >
       <div className="section-intro room-intro">
         <div>
-          <div className="eyebrow">THE IMAGINARY ROOM PLANNER</div>
+          <div className="eyebrow">THE ROOM PLANNER</div>
           <h2 id="room-title">Make a little room for character.</h2>
         </div>
         <p>
@@ -163,7 +163,7 @@ export default function RoomPreview({
                 <Suspense
                   fallback={
                     <div className="room-loading" role="status">
-                      <LoaderCircle size={20} /> Preparing your imaginary room…
+                      <LoaderCircle size={20} /> Preparing your room…
                     </div>
                   }
                 >
@@ -178,7 +178,7 @@ export default function RoomPreview({
             {!active && (
               <div className="room-loading">
                 <Move3d size={24} />
-                <span>Your imaginary room is just below.</span>
+                <span>Your room preview is just below.</span>
               </div>
             )}
             <div className="room-scene-label">
@@ -317,11 +317,10 @@ export default function RoomPreview({
               onAdd(product, decorations ? finish : "No rope, thank you")
             }
           >
-            Add this look to demo bag <ArrowUpRight size={17} />
+            Add this look to bag <ArrowUpRight size={17} />
           </button>
           <p className="demo-note">
-            A playful 3D mockup. Every order is still imaginary. Nothing is
-            purchased or shipped.
+            An illustrative 3D preview of your stool and decorative rope choices.
           </p>
         </div>
       </div>

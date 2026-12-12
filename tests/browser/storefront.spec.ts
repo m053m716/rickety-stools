@@ -51,7 +51,7 @@ test("interactive room renders, changes locations and styles, and adds the chose
     .getByRole("checkbox", { name: /Hang a little character/ })
     .uncheck();
   await page.getByRole("checkbox", { name: /Hang a little character/ }).check();
-  await page.getByRole("button", { name: "Add this look to demo bag" }).click();
+  await page.getByRole("button", { name: "Add this look to bag" }).click();
   await page.getByRole("button", { name: "Shopping bag, 1 items" }).click();
   await expect(page.getByRole("dialog")).toContainText(
     "The Tentative Daydream",
@@ -94,7 +94,7 @@ test("room planner keeps its choices usable when WebGL is unavailable", async ({
   await page
     .getByLabel("Your stool", { exact: true })
     .selectOption("industrial-less");
-  await page.getByRole("button", { name: "Add this look to demo bag" }).click();
+  await page.getByRole("button", { name: "Add this look to bag" }).click();
   await page.getByRole("button", { name: "Shopping bag, 1 items" }).click();
   await expect(page.getByRole("dialog")).toContainText("The Union Break");
 });
@@ -138,7 +138,7 @@ test("free demo checkout, rope choice, persistence and simulated tracking", asyn
   await page
     .getByLabel("Complimentary Frayed Rope", { exact: true })
     .selectOption("Natural fray");
-  await page.getByRole("button", { name: "Add to demo bag" }).click();
+  await page.getByRole("button", { name: "Add to bag" }).click();
   await expect(page.getByLabel("Rope for The Farmhouse Wobbler")).toHaveValue(
     "Natural fray",
   );
@@ -149,19 +149,19 @@ test("free demo checkout, rope choice, persistence and simulated tracking", asyn
   await page
     .getByLabel("Rope for The Farmhouse Wobbler")
     .selectOption("Weathered fray");
-  await page.getByRole("button", { name: "Try demo checkout" }).click();
+  await page.getByRole("button", { name: "Checkout" }).click();
   await expect(page.getByRole("dialog")).toContainText(
-    "You won’t pay anything",
+    "No product or service will be delivered or should be expected.",
   );
   await expect(page.getByRole("dialog").locator("input")).toHaveCount(1);
   await page.getByLabel("What should we call you?").fill("Demo Guest");
-  await page.getByRole("button", { name: "Create a pretend order" }).click();
+  await page.getByRole("button", { name: "Save selection" }).click();
   await expect(page.locator(".order-info")).toContainText("RS-DEMO-");
   await expect(page.locator(".order-products")).toContainText("Weathered fray");
   for (let i = 0; i < 3; i++)
     await page.getByRole("button", { name: "Simulate the next step" }).click();
   await expect(page.getByRole("dialog")).toContainText(
-    "Imaginary delivery complete",
+    "Tracking preview complete",
   );
   expect(requests).toEqual([]);
   await page.getByRole("button", { name: "Close dialog" }).click();
@@ -170,11 +170,12 @@ test("free demo checkout, rope choice, persistence and simulated tracking", asyn
   ).toBeVisible();
   await page.reload();
   await page
-    .getByRole("button", { name: "Track a pretend order", exact: true })
+    .getByRole("button", { name: "Track an order", exact: true })
+    .last()
     .click();
   await page.locator(".order-list>button").click();
   await expect(page.getByRole("dialog")).toContainText(
-    "Imaginary delivery complete",
+    "Tracking preview complete",
   );
 });
 
@@ -208,18 +209,18 @@ test("collection filtering and browser-only profile", async ({ page }) => {
     "The Orchard Oddball",
   );
   await page
-    .getByRole("button", { name: "Your demo account", exact: true })
+    .getByRole("button", { name: "Your account", exact: true })
     .last()
     .click();
   await page.getByLabel("Your display name").fill("Wobble Tester");
-  await page.getByRole("button", { name: "Create demo profile" }).click();
+  await page.getByRole("button", { name: "Create profile" }).click();
   await expect(
     page.getByRole("heading", { name: "Hello, Wobble Tester." }),
   ).toBeVisible();
   await page.getByRole("button", { name: "Close dialog" }).click();
   await page.reload();
   await page
-    .getByRole("button", { name: "Your demo account", exact: true })
+    .getByRole("button", { name: "Your account", exact: true })
     .last()
     .click();
   await expect(
@@ -295,7 +296,7 @@ test("complimentary Frayed Rope preference follows a new stool into checkout", a
   await expect(
     page.getByLabel("Complimentary Frayed Rope", { exact: true }),
   ).toHaveValue("Weathered fray");
-  await page.getByRole("button", { name: "Add to demo bag" }).click();
+  await page.getByRole("button", { name: "Add to bag" }).click();
   await expect(page.getByLabel("Rope for The Patchwork Ponderer")).toHaveValue(
     "Weathered fray",
   );
@@ -313,7 +314,7 @@ test("complimentary Frayed Rope preference follows a new stool into checkout", a
   await page
     .getByLabel("Rope for The Orchard Oddball")
     .selectOption("No rope, thank you");
-  await page.getByRole("button", { name: "Try demo checkout" }).click();
+  await page.getByRole("button", { name: "Checkout" }).click();
   await expect(page.locator(".checkout-items")).toContainText(
     "The Patchwork Ponderer",
   );
@@ -322,6 +323,6 @@ test("complimentary Frayed Rope preference follows a new stool into checkout", a
     "No rope, thank you",
   );
   await expect(page.locator(".checkout-total")).toContainText("$0.00");
-  await page.getByRole("button", { name: "Create a pretend order" }).click();
+  await page.getByRole("button", { name: "Save selection" }).click();
   await expect(page.locator(".order-products")).toContainText("Weathered fray");
 });

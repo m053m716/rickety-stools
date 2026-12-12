@@ -962,6 +962,12 @@ input,
   color: #8a7d6b;
   margin-top: 12px;
 }
+.checkout-fine-print {
+  margin-top: 22px;
+  font-size: 12px;
+  line-height: 1.7;
+  color: #70695f;
+}
 .back-link {
   font-size: 10px;
   color: var(--muted);

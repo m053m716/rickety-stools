@@ -188,7 +188,7 @@ export const products = [
     condition: "Less rickety",
     tagline: "For if you’re less sure.",
     description:
-      "A chunky oak saddle, weathered green iron, and a complete set of crossbars. A loose washer contributes just a little character. The less-rickety option for an imaginary workshop with slightly firmer convictions.",
+      "A chunky oak saddle, weathered green iron, and a complete set of crossbars. A loose washer contributes just a little character. The less-rickety option for a workshop with slightly firmer convictions.",
     material: "Honey oak & painted iron",
     height: 64,
     badge: "LESS RICKETY",
@@ -202,7 +202,7 @@ export const products = [
     condition: "Extra rickety",
     tagline: "Beautiful walnut. A leg on its way out.",
     description:
-      "Burnt-orange bouclé, a sculpted walnut back, and a threaded leg almost out of its socket. One stretcher dangles from the other end. Extra-rickety, exceptionally photogenic, and entirely imaginary.",
+      "Burnt-orange bouclé, a sculpted walnut back, and a threaded leg almost out of its socket. One stretcher dangles from the other end. Extra-rickety and exceptionally photogenic.",
     material: "Walnut, bouclé & brass",
     height: 69,
     badge: "EXTRA RICKETY",
@@ -216,7 +216,7 @@ export const products = [
     condition: "Less rickety",
     tagline: "For if you’re less sure.",
     description:
-      "Olive velvet, mellow walnut, and four legs that are mostly on the same page. A tiny peeking dowel keeps things interesting. Our less-rickety take on a very good-looking pretend classic.",
+      "Olive velvet, mellow walnut, and four legs that are mostly on the same page. A tiny peeking dowel keeps things interesting. Our less-rickety take on a very good-looking classic.",
     material: "Walnut & olive velvet",
     height: 67,
     badge: "LESS RICKETY",
@@ -244,7 +244,7 @@ export const products = [
     condition: "Less rickety",
     tagline: "For if you’re less sure.",
     description:
-      "Pale woven seagrass, stout blond-wood legs, and a soft little fray at the edge. This less-rickety option brings the bohemian character with a more modest commitment to coming undone. Still a $0 demo, naturally.",
+      "Pale woven seagrass, stout blond-wood legs, and a soft little fray at the edge. This less-rickety option brings the bohemian character with a more modest commitment to coming undone.",
     material: "Seagrass, jute & blond wood",
     height: 56,
     badge: "LESS RICKETY",
