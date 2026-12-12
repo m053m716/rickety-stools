@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import type { Product } from "./store";
+import { createStoolMotion, type StoolInteraction } from "./stool-motion";
 
 export type RoomLocation = "loft" | "sunroom" | "shed";
 export type RoomOptions = {
@@ -15,10 +16,12 @@ export type RoomController = {
   rotate: (direction: number) => void;
   zoom: (direction: number) => void;
   reset: () => void;
+  shake: () => void;
   dispose: () => void;
 };
 
 const up = new THREE.Vector3(0, 1, 0);
+const stoolCenter = new THREE.Vector3(0, 0.025, 0.48);
 const point = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
 const material = (color: string, metalness = 0) =>
   new THREE.MeshStandardMaterial({
@@ -408,7 +411,7 @@ function createStool(options: RoomOptions) {
           }
       }
     });
-  group.position.set(0, 0.025, 0.48);
+  group.position.copy(stoolCenter);
   group.rotation.y = -0.24;
   return group;
 }
@@ -508,6 +511,11 @@ function createRoom(options: RoomOptions) {
     );
   }
   if (options.decorations) {
+    // A short overhead arm brings the hanging point directly over the seat.
+    if (loft)
+      rod(room, point(0, 2.91, -0.9), point(stoolCenter.x, 2.91, stoolCenter.z), 0.035, frame);
+    else
+      box(room, [0.11, 0.12, stoolCenter.z + 0.91], timber, point(0, 2.92, (stoolCenter.z - 0.91) / 2));
     cord(
       room,
       [
@@ -537,29 +545,30 @@ function createRoom(options: RoomOptions) {
       );
       pennant.rotation.y = flag % 2 ? 0.18 : -0.14;
     }
-    const hangingPot = point(1.34, 1.82, -0.8);
-    plant(room, hangingPot, 1.03, clay, green);
+    const hangingPot = point(stoolCenter.x, 2.15, stoolCenter.z);
+    plant(room, hangingPot, 0.85, clay, green);
     for (const angle of [0, (Math.PI * 2) / 3, (Math.PI * 4) / 3]) {
       cord(
         room,
         [
-          point(1.34, 2.9, -0.8),
+          point(hangingPot.x, 2.9, hangingPot.z),
           point(
-            1.34 + Math.cos(angle) * 0.12,
-            2.35,
-            -0.8 + Math.sin(angle) * 0.12,
+            hangingPot.x + Math.cos(angle) * 0.1,
+            2.53,
+            hangingPot.z + Math.sin(angle) * 0.1,
           ),
           hangingPot
             .clone()
-            .add(point(Math.cos(angle) * 0.16, 0.16, Math.sin(angle) * 0.16)),
+            .add(point(Math.cos(angle) * 0.13, 0.13, Math.sin(angle) * 0.13)),
         ],
         0.011,
         jute,
       );
     }
   }
-  room.add(createStool(options));
-  return room;
+  const stool = createStool(options);
+  room.add(stool);
+  return { room, stool };
 }
 
 function disposeObject(object: THREE.Object3D) {
@@ -582,7 +591,10 @@ function disposeObject(object: THREE.Object3D) {
   for (const item of materials) item.dispose();
 }
 
-export function createRoomRenderer(container: HTMLDivElement): RoomController {
+export function createRoomRenderer(
+  container: HTMLDivElement,
+  onInteraction: (interaction: StoolInteraction) => void,
+): RoomController {
   const renderer = new THREE.WebGLRenderer({
     antialias: true,
     alpha: false,
@@ -597,7 +609,7 @@ export function createRoomRenderer(container: HTMLDivElement): RoomController {
   renderer.toneMappingExposure = 1.15;
   renderer.domElement.setAttribute(
     "aria-label",
-    "Interactive 3D stool room. Use the rotate and zoom buttons, or drag the scene.",
+    "Interactive 3D stool room. Drag to orbit. Right-click the stool to wobble it, or use Give it a wobble. Reset restores it.",
   );
   renderer.domElement.setAttribute("role", "img");
   container.appendChild(renderer.domElement);
@@ -624,6 +636,7 @@ export function createRoomRenderer(container: HTMLDivElement): RoomController {
   const controls = new OrbitControls(camera, renderer.domElement);
   controls.enableDamping = true;
   controls.enablePan = false;
+  controls.mouseButtons.RIGHT = null;
   controls.minDistance = 3;
   controls.maxDistance = 9;
   controls.minPolarAngle = 0.48;
@@ -632,15 +645,22 @@ export function createRoomRenderer(container: HTMLDivElement): RoomController {
   controls.maxAzimuthAngle = Math.PI / 2 - 0.1;
   controls.target.set(0, 1.28, -0.1);
   let stage: THREE.Group | null = null;
+  let stool: THREE.Group | null = null;
+  let motion: ReturnType<typeof createStoolMotion> | null = null;
+  const raycaster = new THREE.Raycaster();
+  const pointer = new THREE.Vector2();
+  const glowMaterials = new Map<THREE.MeshStandardMaterial, { color: THREE.Color; intensity: number }>();
+  let hovered = false;
   let frame: number | null = null;
   let visible = true;
   let disposed = false;
-  const render = () => {
+  const render = (now: number) => {
     frame = null;
     if (disposed || !visible) return;
     const moving = controls.update();
+    const shaking = motion?.tick(now);
     renderer.render(scene, camera);
-    if (moving) requestRender();
+    if (moving || shaking) requestRender();
   };
   const requestRender = () => {
     if (!disposed && visible && frame === null)
@@ -650,8 +670,44 @@ export function createRoomRenderer(container: HTMLDivElement): RoomController {
     camera.position.set(4.15, 3.05, 5.3);
     controls.target.set(0, 1.28, -0.1);
     controls.update();
+    motion?.reset();
     requestRender();
   };
+  const setHovered = (value: boolean) => {
+    if (hovered === value) return;
+    hovered = value;
+    for (const [surface, original] of glowMaterials) {
+      surface.emissive.copy(value ? new THREE.Color("#d8a864") : original.color);
+      surface.emissiveIntensity = value ? 0.22 : original.intensity;
+    }
+    renderer.domElement.style.cursor = value ? "pointer" : "grab";
+    requestRender();
+  };
+  const hitStool = (event: MouseEvent) => {
+    if (!stool) return false;
+    const bounds = renderer.domElement.getBoundingClientRect();
+    pointer.set(((event.clientX - bounds.left) / bounds.width) * 2 - 1, -((event.clientY - bounds.top) / bounds.height) * 2 + 1);
+    scene.updateMatrixWorld(true);
+    camera.updateMatrixWorld();
+    raycaster.setFromCamera(pointer, camera);
+    return raycaster.intersectObject(stool, true).length > 0;
+  };
+  const shake = () => {
+    motion?.shake(performance.now());
+    requestRender();
+  };
+  const pointerMove = (event: PointerEvent) => {
+    if (event.pointerType !== "touch") setHovered(hitStool(event));
+  };
+  const pointerLeave = () => setHovered(false);
+  const contextMenu = (event: MouseEvent) => {
+    if (!hitStool(event)) return;
+    event.preventDefault();
+    shake();
+  };
+  renderer.domElement.addEventListener("pointermove", pointerMove);
+  renderer.domElement.addEventListener("pointerleave", pointerLeave);
+  renderer.domElement.addEventListener("contextmenu", contextMenu);
   const resize = () => {
     const width = Math.max(1, container.clientWidth);
     const height = Math.max(1, container.clientHeight);
@@ -676,11 +732,24 @@ export function createRoomRenderer(container: HTMLDivElement): RoomController {
   return {
     update(options) {
       if (disposed) return;
+      setHovered(false);
+      glowMaterials.clear();
       if (stage) {
         scene.remove(stage);
         disposeObject(stage);
       }
-      stage = createRoom(options);
+      const room = createRoom(options);
+      stage = room.room;
+      stool = room.stool;
+      stool.traverse((object) => {
+        if (!(object instanceof THREE.Mesh)) return;
+        for (const surface of Array.isArray(object.material) ? object.material : [object.material]) {
+          if (surface instanceof THREE.MeshStandardMaterial && !glowMaterials.has(surface))
+            glowMaterials.set(surface, { color: surface.emissive.clone(), intensity: surface.emissiveIntensity });
+        }
+      });
+      motion = createStoolMotion(stool, options.product.condition, onInteraction, window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+      motion.reset();
       scene.add(stage);
       renderer.setClearColor(
         options.location === "sunroom"
@@ -710,6 +779,7 @@ export function createRoomRenderer(container: HTMLDivElement): RoomController {
       requestRender();
     },
     reset,
+    shake,
     dispose() {
       disposed = true;
       if (frame !== null) cancelAnimationFrame(frame);
@@ -717,6 +787,10 @@ export function createRoomRenderer(container: HTMLDivElement): RoomController {
       visibility.disconnect();
       controls.removeEventListener("change", requestRender);
       controls.dispose();
+      renderer.domElement.removeEventListener("pointermove", pointerMove);
+      renderer.domElement.removeEventListener("pointerleave", pointerLeave);
+      renderer.domElement.removeEventListener("contextmenu", contextMenu);
+      glowMaterials.clear();
       if (stage) disposeObject(stage);
       sun.shadow.dispose();
       renderer.dispose();

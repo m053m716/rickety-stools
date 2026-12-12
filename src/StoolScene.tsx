@@ -10,14 +10,15 @@ import {
   type RoomController,
   type RoomOptions,
 } from "./room-scene";
+import type { StoolInteraction } from "./stool-motion";
 
-export type SceneControls = Pick<RoomController, "rotate" | "zoom" | "reset">;
+export type SceneControls = Pick<RoomController, "rotate" | "zoom" | "reset" | "shake">;
 export type SceneStatus = "loading" | "ready" | "unsupported";
 
 const StoolScene = forwardRef<
   SceneControls,
-  { options: RoomOptions; onStatus: (status: SceneStatus) => void }
->(function StoolScene({ options, onStatus }, forwardedRef) {
+  { options: RoomOptions; onStatus: (status: SceneStatus) => void; onInteraction: (interaction: StoolInteraction) => void }
+>(function StoolScene({ options, onStatus, onInteraction }, forwardedRef) {
   const host = useRef<HTMLDivElement>(null);
   const controller = useRef<RoomController | null>(null);
   const [unavailable, setUnavailable] = useState(false);
@@ -27,13 +28,14 @@ const StoolScene = forwardRef<
       rotate: (direction) => controller.current?.rotate(direction),
       zoom: (direction) => controller.current?.zoom(direction),
       reset: () => controller.current?.reset(),
+      shake: () => controller.current?.shake(),
     }),
     [],
   );
   useEffect(() => {
     if (!host.current) return;
     try {
-      controller.current = createRoomRenderer(host.current);
+      controller.current = createRoomRenderer(host.current, onInteraction);
       setUnavailable(false);
       onStatus("ready");
     } catch {
@@ -44,7 +46,7 @@ const StoolScene = forwardRef<
       controller.current?.dispose();
       controller.current = null;
     };
-  }, [onStatus]);
+  }, [onStatus, onInteraction]);
   useEffect(() => {
     controller.current?.update(options);
   }, [options]);

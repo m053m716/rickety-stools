@@ -7,7 +7,7 @@
     "dev": "bun --bun vite --host 127.0.0.1",
     "build": "tsc --noEmit && vite build",
     "start": "bun server.ts",
-    "test": "bun test tests/store.test.ts",
+    "test": "bun test tests/store.test.ts tests/stool-motion.test.ts",
     "test:browser": "playwright test"
   },
   "dependencies": {

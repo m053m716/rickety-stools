@@ -1,5 +1,62 @@
 import { test, expect } from "@playwright/test";
 import { products } from "../../src/store";
+import * as THREE from "three";
+
+test("stool hover glows, right-clicks collapse it, and Reset restores it", async ({ page }) => {
+  await page.goto("/");
+  const planner = page.locator("#room-preview");
+  await planner.scrollIntoViewIfNeeded();
+  const shell = page.locator(".room-canvas-shell");
+  await expect(shell).toHaveAttribute("data-renderer-state", "ready", { timeout: 20000 });
+  const canvas = planner.locator("canvas");
+  await canvas.scrollIntoViewIfNeeded();
+  const bounds = (await canvas.boundingBox())!;
+  const camera = new THREE.PerspectiveCamera(39, bounds.width / bounds.height, 0.1, 30);
+  camera.position.set(4.15, 3.05, 5.3);
+  camera.lookAt(0, 1.28, -0.1);
+  camera.updateMatrixWorld();
+  const seat = new THREE.Vector3(0, 75 / 62 + 0.025, 0.48).project(camera);
+  const target = { x: bounds.x + (seat.x + 1) / 2 * bounds.width, y: bounds.y + (1 - seat.y) / 2 * bounds.height };
+  const unlit = await canvas.screenshot();
+  await page.mouse.move(target.x, target.y);
+  await expect(canvas).toHaveCSS("cursor", "pointer");
+  await expect.poll(async () => !(await canvas.screenshot()).equals(unlit)).toBe(true);
+  await page.mouse.move(bounds.x + 5, bounds.y + 5);
+  await expect(canvas).toHaveCSS("cursor", "grab");
+  await page.mouse.click(bounds.x + 5, bounds.y + 5, { button: "right" });
+  await expect(shell).toHaveAttribute("data-shake-count", "0");
+  await page.mouse.click(target.x, target.y, { button: "right" });
+  await expect(shell).toHaveAttribute("data-shake-count", "1");
+  await expect(shell).toHaveAttribute("data-stool-state", "steady");
+  for (let i = 0; i < 3; i++) await page.mouse.click(target.x, target.y, { button: "right" });
+  await expect(shell).toHaveAttribute("data-stool-state", "collapsed");
+  await expect(shell).toHaveAttribute("data-shake-count", "4");
+  const collapsed = await canvas.screenshot();
+  expect(collapsed.equals(unlit)).toBe(false);
+  await page.getByRole("button", { name: "Reset room view" }).click();
+  await expect(shell).toHaveAttribute("data-stool-state", "steady");
+  await expect(shell).toHaveAttribute("data-shake-count", "0");
+  await page.mouse.move(target.x, target.y);
+  await expect(canvas).toHaveCSS("cursor", "pointer");
+});
+
+test("touch and keyboard wobble control topples a less-rickety stool and scene changes restore it", async ({ page }) => {
+  await page.goto("/");
+  await page.locator("#room-preview").scrollIntoViewIfNeeded();
+  const shell = page.locator(".room-canvas-shell");
+  await expect(shell).toHaveAttribute("data-renderer-state", "ready", { timeout: 20000 });
+  await page.getByLabel("Your stool", { exact: true }).selectOption("industrial-less");
+  const nudge = page.getByRole("button", { name: "Give it a wobble" });
+  await nudge.focus();
+  await page.keyboard.press("Enter");
+  await expect(shell).toHaveAttribute("data-shake-count", "1");
+  for (let i = 0; i < 8; i++) await nudge.click();
+  await expect(shell).toHaveAttribute("data-stool-state", "fallen");
+  await expect(nudge).toBeDisabled();
+  await page.getByRole("button", { name: "Sunroom", exact: true }).click();
+  await expect(shell).toHaveAttribute("data-shake-count", "0");
+  await expect(nudge).toBeEnabled();
+});
 
 test("interactive room renders, changes locations and styles, and adds the chosen look", async ({
   page,

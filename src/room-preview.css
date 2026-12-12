@@ -154,6 +154,37 @@
   padding: 12px 21px 15px;
   border-top: 1px solid #e4dacb;
 }
+.room-wobble-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 14px 20px;
+  border-top: 1px solid #e4dacb;
+  background: #f6f2eb;
+  color: #78654e;
+  font-size: 10px;
+  line-height: 1.6;
+}
+.room-wobble-controls > div {
+  flex: 1;
+}
+.room-wobble-status {
+  display: block;
+  font-size: 9px;
+  color: #95826a;
+  margin-top: 3px;
+}
+.room-wobble-controls button {
+  border: 1px solid #cdbba2;
+  padding: 8px 11px;
+  min-height: 44px;
+  max-width: 115px;
+  font-size: 10px;
+}
+.room-wobble-controls button:hover:not(:disabled) {
+  background: #e6dccb;
+}
 .room-options-panel {
   padding: 28px 22px 23px;
   background: var(--paper);

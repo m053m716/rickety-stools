@@ -47,19 +47,21 @@ Environment files, Cloudflare credential folders, private keys, certificate bund
 ## Verify
 
 ```sh
-bun test tests/store.test.ts
+bun run test
 bunx playwright install chromium
 # With bun run start running:
 bunx playwright test
 ```
 
-Browser checks exercise the full demo checkout with rope selection, quantities, local persistence, simulated tracking, profile creation, product filtering, image loading, mobile layout, rejection of purchase requests, and the interactive room planner. The room tests verify actual canvas changes, scene and stool selection, camera controls, a styled look added to the bag, and the fallback when WebGL is unavailable.
+Browser checks exercise the full demo checkout with rope selection, quantities, local persistence, simulated tracking, profile creation, product filtering, image loading, mobile layout, rejection of purchase requests, and the interactive room planner. Room checks cover visible hover glow, actual right-click hit detection, accumulated wobble, collapse/topple, reset, keyboard/touch controls, camera controls, and the fallback when WebGL is unavailable. Unit checks cover the animation's settling, condition thresholds, floor contact, exact restoration, and reduced motion.
 
 ## Interactive room planner
 
 Below the complimentary Frayed Rope feature, a Three.js room planner places a stylized mockup of any inventory stool in a Pipe Loft, Sunroom, or Potting Shed. Each setting includes a pipe or timber beam for a decorative jute garland and hanging planter. Visitors can change the stool, rope finish, decorations, and material/outline view, orbit or zoom by touch/mouse or buttons, and add the selected stool and rope choice to the demo bag.
 
-The Three.js renderer loads when this section approaches the viewport. It renders in response to camera, option, and size changes, pauses offscreen, and disposes its controls, textures, geometries, and GPU resources on cleanup. It uses browser-generated geometry and textures with no model-hosting service. Browsers without WebGL retain the product choices and bag controls. The project remains a static GitHub Pages site.
+The planter hangs directly above the stool on a short overhead arm. Hovering the stool adds a subtle emissive glow and pointer cursor. Right-click the stool, or use **Give it a wobble**, to loosen it: extra-rickety stools collapse on the fourth nudge, regular stools topple on the sixth, and less-rickety stools topple on the ninth. **Reset** restores the model and camera; changing the scene or product options also restores the model. The effect is a deterministic visual animation, not a physical simulation. Reduced-motion preferences shorten the animation and reduce the wobble.
+
+The Three.js renderer loads when this section approaches the viewport. It renders in response to camera, option, hover, wobble, and size changes, pauses offscreen, and disposes its controls, event listeners, textures, geometries, and GPU resources on cleanup. It uses browser-generated geometry and textures with no model-hosting service. Browsers without WebGL retain the product choices and bag controls. The project remains a static GitHub Pages site.
 
 ## Images and local data
 

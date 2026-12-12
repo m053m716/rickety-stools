@@ -21,6 +21,7 @@ import {
 import { products, type Product, type Rope } from "./store";
 import type { RoomLocation } from "./room-scene";
 import type { SceneControls, SceneStatus } from "./StoolScene";
+import type { StoolInteraction } from "./stool-motion";
 import "./room-preview.css";
 
 const StoolScene = lazy(() => import("./StoolScene"));
@@ -81,6 +82,7 @@ export default function RoomPreview({
   const [outline, setOutline] = useState(false);
   const [active, setActive] = useState(false);
   const [status, setStatus] = useState<SceneStatus>("loading");
+  const [interaction, setInteraction] = useState<StoolInteraction>({ state: "steady", shakes: 0 });
   const section = useRef<HTMLElement>(null);
   const controls = useRef<SceneControls>(null);
   const product = products.find((item) => item.id === productId) ?? products[0];
@@ -150,6 +152,8 @@ export default function RoomPreview({
             data-renderer-state={status}
             data-room={location}
             data-stool={product.id}
+            data-stool-state={interaction.state}
+            data-shake-count={interaction.shakes}
             style={
               status !== "ready"
                 ? {
@@ -171,6 +175,7 @@ export default function RoomPreview({
                     ref={controls}
                     options={options}
                     onStatus={setStatus}
+                    onInteraction={setInteraction}
                   />
                 </Suspense>
               )}
@@ -231,6 +236,26 @@ export default function RoomPreview({
                 Reset
               </button>
             </div>
+          </div>
+          <div className="room-wobble-controls">
+            <div>
+              <span>Hover to find the stool. Right-click to give it a wobble.</span>
+              <span className="room-wobble-status" role="status" aria-live="polite">
+                {interaction.state === "fallen" || interaction.state === "collapsed"
+                  ? "That’s the limit of its joinery. Reset to put it back together."
+                  : interaction.state === "toppling" || interaction.state === "collapsing"
+                    ? "There goes the joinery…"
+                    : interaction.shakes > 0
+                      ? `${interaction.shakes} ${interaction.shakes === 1 ? "wobble" : "wobbles"}. A little looser at the joints.`
+                      : "A little nudge goes a long way."}
+              </span>
+            </div>
+            <button
+              onClick={() => controls.current?.shake()}
+              disabled={status !== "ready" || !["steady", "shaking"].includes(interaction.state)}
+            >
+              Give it a wobble
+            </button>
           </div>
           <p className="room-caption">{room.caption}</p>
         </div>
