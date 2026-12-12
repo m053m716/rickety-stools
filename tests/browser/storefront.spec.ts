@@ -1,4 +1,28 @@
 import { test, expect } from "@playwright/test";
+import { products } from "../../src/store";
+
+test("SMS preview metadata is present in the HTML and points to a real inventory photo", async ({
+  request,
+}) => {
+  const response = await request.get("/");
+  expect(response.ok()).toBe(true);
+  const html = await response.text();
+  expect(html).toContain(
+    'property="og:url" content="https://ricketystools.com/"',
+  );
+  expect(html).toContain('name="twitter:card" content="summary_large_image"');
+  const imageUrl = html.match(/property="og:image"\s+content="([^"]+)"/)?.[1];
+  expect(imageUrl).toBeTruthy();
+  expect(
+    products.map(
+      (product) => new URL(product.image, "https://ricketystools.com").href,
+    ),
+  ).toContain(imageUrl);
+  expect(html).toContain(`name="twitter:image" content="${imageUrl}"`);
+  const image = await request.get(new URL(imageUrl!).pathname);
+  expect(image.ok()).toBe(true);
+  expect(image.headers()["content-type"]).toContain("image/");
+});
 
 test("free demo checkout, rope choice, persistence and simulated tracking", async ({
   page,

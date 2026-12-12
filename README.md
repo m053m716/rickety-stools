@@ -11,10 +11,12 @@ The storefront is a static site. The workflow at [.github/workflows/deploy-pages
 1. Push this project, including `.github/workflows/deploy-pages.yml`, `bun.lock`, and `public/images/`, to your GitHub repository's `main` branch.
 2. In **Settings → Pages → Build and deployment → Source**, select **GitHub Actions**. If the first run happened before Pages was enabled, rerun it from the Actions tab.
 3. In **Settings → Pages → Custom domain**, set **ricketystools.com**. Configure this before changing DNS; the workflow does not set the domain in repository settings.
-4. Once the workflow publishes successfully, replace the existing tunnel CNAME records in Cloudflare DNS: point `@` and `www` to **`<YOUR-GITHUB-USERNAME>.github.io`**, without the repository name. Cloudflare's root CNAME flattening supports `@`. Use DNS-only records during setup so GitHub can verify DNS and provision HTTPS.
+4. Once the workflow publishes successfully, replace the old tunnel web records in Cloudflare DNS. Create four DNS-only `A` records for `@`, using `185.199.108.153`, `185.199.109.153`, `185.199.110.153`, and `185.199.111.153`. Set `www` to a DNS-only CNAME targeting **`<YOUR-GITHUB-USERNAME>.github.io`**, without the repository name. These are GitHub's documented records for the root and www hostnames.
 5. Enable **Enforce HTTPS** in GitHub Pages once its certificate is ready. Verify both `https://ricketystools.com` and `https://www.ricketystools.com` before retiring the local storefront process or its tunnel routes. Keep your shared tunnel running for your other sites.
 
 The current asset paths and Vite base `/` are configured for the custom domain. A temporary project URL such as `<YOUR-GITHUB-USERNAME>.github.io/<REPOSITORY>/` requires different base paths, so use the custom domain for this deployment. Cart data, demo profiles, and pretend orders remain local to the visitor's browser.
+
+SMS and social sharing use Open Graph and Twitter card tags in the generated HTML. Each build randomly chooses one of the twelve stool photos as the preview image, with an absolute HTTPS URL and descriptive alt text. Messaging apps can cache their previews, so the image is chosen per deployment rather than per message. The preview does not depend on running React or an image-generation service.
 
 References: [Vite on GitHub Pages](https://vite.dev/guide/static-deploy.html#github-pages), [GitHub custom domains](https://docs.github.com/en/pages/configuring-a-custom-domain-for-your-github-pages-site/managing-a-custom-domain-for-your-github-pages-site), and [Cloudflare CNAME flattening](https://developers.cloudflare.com/dns/cname-flattening/).
 
@@ -34,15 +36,13 @@ bun run start
 
 The production Bun server listens on port 4174 at `http://localhost:4174`. Bun automatically loads the included `.env` file. For a fresh checkout, copy `.env.example` to `.env`. The only server environment variables are `PORT=4174` and `HOST=0.0.0.0` (listen on all interfaces). Hosting environment variables can override these values. `.env` is ignored by Git; `.env.example` is safe to commit. No API keys or payment credentials are required.
 
-Put your HTTPS reverse proxy or Cloudflare Tunnel in front of this server. The helper below connects the domain to the existing Cloudflare Tunnel after authorization; the hosting process and tunnel must remain running.
+For optional local hosting, put your HTTPS reverse proxy or Cloudflare Tunnel in front of this server. Infrastructure identifiers and credentials belong in local configuration, outside tracked source files.
 
-### Connect the existing Cloudflare Tunnel from PowerShell
+## Local configuration and privacy
 
-```powershell
-.\scripts\connect-domain.ps1
-```
+The local `scripts/` folder is intentionally ignored and untracked. It contains optional infrastructure and image-processing utilities, including manifests with machine-specific paths, and is not required for installation, tests, builds, or GitHub Pages deployment. Local utilities remain on disk after being removed from Git tracking.
 
-This helper targets the existing tunnel `e8f0d8a3-af0d-4624-a4aa-fbe0e48b83d5`. On first use, complete Cloudflare's browser authorization and choose **ricketystools.com**. It temporarily saves and then restores the original `cert.pem`, keeps the new certificate separately as `cert-ricketystools.pem`, and verifies that it belongs to the correct DNS zone and the same account as the original certificate. It replaces the root and `www` web records with proxied CNAMEs to the tunnel, then reads both records back to verify them. It does not restart the shared tunnel or change its ingress configuration. Keep Bun and the existing tunnel running. The existing ingress configuration must include both hostnames on port 4174.
+Environment files, Cloudflare credential folders, private keys, certificate bundles, and local infrastructure configuration are ignored. `.env.example` is the sanitized, tracked template. Keep actual API tokens, tunnel identifiers, and credentials in local environment/configuration files. Git ignore rules do not erase data from earlier commits.
 
 ## Verify
 

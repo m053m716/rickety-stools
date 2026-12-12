@@ -1,5 +1,27 @@
 node_modules/
 dist/
+# Environment files stay local; only the sanitized template is tracked.
 .env
+.env.*
+!.env.example
+
+# Local infrastructure helpers and image manifests can contain identifiers
+# or machine-specific paths. They are not needed to build or host the site.
+/scripts/
+
+# Credentials and local infrastructure configuration.
+.cloudflared/
+**/.cloudflared/
+*.pem
+*.key
+*.p12
+*.pfx
+credentials*.json
+credentials*.yml
+credentials*.yaml
+cloudflared*.yml
+cloudflared*.yaml
+config.local.*
+/.npmrc
 test-results/
 playwright-report/
