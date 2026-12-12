@@ -126,7 +126,8 @@ export async function createStackPhysics(
         ? points.reduce((best, point, index) => point.distanceToSquared(vector(hit.point)) < points[best].distanceToSquared(vector(hit.point)) ? index : best, 0)
         : Math.min(3, Math.max(0, Math.floor(random() * 4)));
       if (!active && state.shakes === 0) supportLinks(edges[edgeIndex]);
-      const strength = body.mass() * (0.9 + state.shakes * 0.3) * Math.max(s, 0.2) *
+      const nudge = reducedMotion ? 0.9 + state.shakes * 0.3 : 2.4 + state.shakes * 0.6;
+      const strength = body.mass() * nudge * Math.max(s, 0.2) *
         (top.entry.product.condition === "Extra rickety" ? 1.3 : top.entry.product.condition === "Less rickety" ? 0.8 : 1) *
         (reducedMotion ? 0.2 : 1);
       const direction = points[edgeIndex].clone().sub(center);

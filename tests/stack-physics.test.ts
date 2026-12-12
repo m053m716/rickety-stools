@@ -50,11 +50,11 @@ test("the wobble button chooses a random edge; reset removes links and restores 
   } finally { physics.dispose(); }
 });
 
-test("repeated impulses break the joints and produce a finite, nonrigid tumble", async () => {
+test("two stronger impulses break the joints and produce a finite, nonrigid tumble", async () => {
   const stack = cartStack([{ id: "industrial-extra", quantity: 4, rope: "Natural fray" }]);
   const physics = await createStackPhysics(stack, () => {}, () => {});
   try {
-    for (let i = 0; i < 6; i++) physics.impulse(undefined, () => 0.51);
+    for (let i = 0; i < 2; i++) physics.impulse(undefined, () => 0.51);
     const start = performance.now();
     for (let i = 1; i <= 360; i++) physics.tick(start + i * 16.667);
     const result = physics.snapshot();
