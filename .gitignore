@@ -16,9 +16,20 @@ dist/
 *.key
 *.p12
 *.pfx
+*.crt
+*.cer
+# Tunnel credential files are often named after their UUID.
+????????-????-????-????-????????????.json
 credentials*.json
 credentials*.yml
 credentials*.yaml
+secrets.json
+secrets.yml
+secrets.yaml
+secrets.toml
+.ssh/
+id_rsa
+id_ed25519
 cloudflared*.yml
 cloudflared*.yaml
 config.local.*
